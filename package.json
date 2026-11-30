@@ -11,7 +11,7 @@
     "demo": "node tools/make-demo.mjs",
     "build:cloud": "tsc --noEmit && node tools/build-cloud.mjs",
     "preview:pages": "npm run build:cloud && wrangler pages dev",
-    "deploy:pages": "npm run build:cloud && wrangler pages deploy",
+    "deploy:pages": "npm run build:cloud && wrangler pages deploy --branch main",
     "dev:worker": "npm run build:cloud && wrangler dev -c wrangler.workers.jsonc",
     "deploy:worker": "npm run build:cloud && wrangler deploy -c wrangler.workers.jsonc",
     "deploy:temporary": "npm run build:cloud && wrangler deploy -c wrangler.workers.jsonc --temporary"
