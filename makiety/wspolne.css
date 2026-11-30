@@ -1,0 +1,15 @@
+/* Wspólna podstawa makiet: reset, ekrany, dostępność. Wygląd jest w każdej makiecie osobno. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: inherit; }
+ol, ul { list-style: none; }
+[hidden] { display: none !important; }
+[data-screen] { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; }
+[data-screen="gra"] { overflow: hidden; touch-action: none; }
+canvas[data-board] { display: block; width: 100%; height: 100%; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+::view-transition-old(root) { animation-duration: .22s; }
+::view-transition-new(root) { animation-duration: .32s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

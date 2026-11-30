@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Główna droga: Pages, projekt "strobe-game" (https://strobe-game.pages.dev).
+  // API = dist-cloud/_worker.js.
+  "name": "strobe-game",
+  "pages_build_output_dir": "./dist-cloud",
+  "compatibility_date": "2026-01-01",
+  // Cache adresów audio: kolejne pobrania nie pytają YouTube (mniej blokad z centrów Cloudflare).
+  "kv_namespaces": [
+    {
+      "binding": "STROBE_KV",
+      "id": "353a0af591144e478c9a1295a9717e56"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

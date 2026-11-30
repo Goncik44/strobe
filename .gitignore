@@ -1,0 +1,22 @@
+
+# narzędzie pobierane automatycznie przy pierwszym imporcie
+tools/bin/
+
+# Cloudflare / Wrangler (stan lokalny)
+.wrangler/
+.dev.vars
+
+# wyniki buildów — odtwarzane komendą npm run build / build:cloud
+dist/
+dist-cloud/
+dist-pages-standalone/
+
+# zrzuty z testów UI
+reports/
+
+# zależności
+node_modules/
+
+# pobrane utwory (cudze nagrania) i lokalne ustawienia narzędzi
+public/songs/yt-*/
+.claude/settings.local.json

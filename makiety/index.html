@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STROBE 2.0 — makiety</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { height: 100dvh; display: flex; flex-direction: column; background: #1a1b1f; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 10px; align-items: center; }
+div[data-grupa] { display: flex; flex-wrap: wrap; gap: 4px; }
+button, a { font: inherit; color: inherit; background: #2a2c33; border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; text-decoration: none; }
+button[aria-pressed="true"] { background: #fff; color: #000; }
+p { padding: 0 12px 8px; color: #a7abb5; }
+main { flex: 1; min-height: 0; display: flex; justify-content: center; }
+iframe { border: 0; width: 100%; height: 100%; background: #000; }
+main.tel iframe { width: 390px; max-width: 100%; max-height: 800px; border: 6px solid #000; border-radius: 28px; }
+</style>
+</head>
+<body>
+<nav>
+  <div data-grupa="plik"></div>
+  <div data-grupa="ekran"></div>
+  <div data-grupa="widok"></div>
+  <a id="osobno" target="_blank">Otwórz na całe okno</a>
+</nav>
+<p id="opis"></p>
+<main id="scena"><iframe id="ramka" title="Podgląd makiety"></iframe></main>
+<script>
+const GRUPY = {
+  plik: [['e-mieszanka', 'E Oryginał + mgła'], ['a-blysk', 'A Błysk'],['b-okladki', 'B Okładki'], ['c-mgla', 'C Mgła'], ['d-tempo', 'D Tempo']],
+  ekran: [['menu', 'Menu'], ['utwory', 'Utwory'], ['gra', 'Gra'], ['wyniki', 'Wyniki'], ['ustawienia', 'Ustawienia'], ['profil', 'Profil']],
+  widok: [['pc', 'Komputer'], ['tel', 'Telefon']],
+};
+const OPISY = {
+  'e-mieszanka': 'Prawdziwa gra (kafelki, plansza, wyniki, ustawienia) bez ramek, ze światłem w kolorze utworu. Klikasz w samej grze; przyciski ekranów powyżej tu nie działają.',
+  'a-blysk': 'Czysta czerń i biel, kolor tylko w nutach. Zaznaczenie odwraca barwy jak błysk. Najbardziej surowa i najlżejsza dla telefonu.',
+  'b-okladki': 'Jasny interfejs. Każdy utwór dostaje okładkę płyty, przewijasz je jak skrzynkę z winylami. Największa odmiana od obecnej gry.',
+  'c-mgla': 'Zero ramek, tło to światło w dymie w kolorze utworu, jeden utwór na środku. Najbardziej płynna i klimatyczna, za to najcięższa dla telefonu.',
+  'd-tempo': 'Płaski kobalt jak plakat z rozpiską imprezy. Utwory ułożone według tempa ze skalą BPM. Najmocniejszy charakter.',
+};
+const stan = { plik: 'e-mieszanka',ekran: 'menu', widok: 'pc' };
+const ramka = document.getElementById('ramka');
+function pokaz() {
+  const adres = `${stan.plik}.html#${stan.ekran}`;
+  if (ramka.getAttribute('src')?.split('#')[0] !== `${stan.plik}.html`) ramka.src = adres;
+  else ramka.contentWindow.location.hash = stan.ekran;
+  document.getElementById('osobno').href = adres;
+  document.getElementById('opis').textContent = OPISY[stan.plik];
+  document.getElementById('scena').className = stan.widok;
+  for (const [g, opcje] of Object.entries(GRUPY)) {
+    document.querySelector(`[data-grupa="${g}"]`).replaceChildren(...opcje.map(([id, nazwa]) => {
+      const b = document.createElement('button');
+      b.textContent = nazwa;
+      b.setAttribute('aria-pressed', String(stan[g] === id));
+      b.onclick = () => { stan[g] = id; pokaz(); };
+      return b;
+    }));
+  }
+}
+pokaz();
+</script>
+</body>
+</html>

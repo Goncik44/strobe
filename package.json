@@ -1,0 +1,35 @@
+{
+  "name": "strobe",
+  "version": "3.1.0-beta",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "analyze": "node tools/analyze.mjs",
+    "demo": "node tools/make-demo.mjs",
+    "build:cloud": "tsc --noEmit && node tools/build-cloud.mjs",
+    "preview:pages": "npm run build:cloud && wrangler pages dev",
+    "deploy:pages": "npm run build:cloud && wrangler pages deploy",
+    "dev:worker": "npm run build:cloud && wrangler dev -c wrangler.workers.jsonc",
+    "deploy:worker": "npm run build:cloud && wrangler deploy -c wrangler.workers.jsonc",
+    "deploy:temporary": "npm run build:cloud && wrangler deploy -c wrangler.workers.jsonc --temporary"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "pixi-filters": "^6.1.5",
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "wrangler": "^4.168.0"
+  },
+  "private": true,
+  "type": "module"
+}

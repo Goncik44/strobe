@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STROBE — A: Błysk</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wspolne.css">
+<style>
+/* A: czysta czerń i biel. Kolor pojawia się wyłącznie w nutach. Zaznaczenie = odwrócenie, jak błysk stroboskopu. */
+:root { --bg: #000; --ink: #fff; --sz: #8a8a8a; --ln: #262626; }
+body { background: var(--bg); color: var(--ink); font-family: Archivo, system-ui, sans-serif; font-size: 16px; }
+.gruby { font-stretch: 125%; font-weight: 900; letter-spacing: -.035em; line-height: .9; }
+.scr { padding: max(28px, env(safe-area-inset-top)) clamp(20px, 6vw, 96px) 28px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 5vh, 56px); }
+header h1 { font-size: clamp(30px, 4.4vw, 60px); }
+header nav { display: flex; gap: 24px; }
+.link { color: var(--sz); padding: 8px 0; transition: color .12s; }
+.link:hover { color: var(--ink); }
+
+[data-screen="menu"] { display: grid; grid-template-columns: 1.4fr minmax(0, .7fr); }
+.menu-l { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 7vh, 80px) clamp(20px, 6vw, 96px); }
+.logo { font-size: clamp(56px, 11vw, 180px); }
+.menu-l ul button { display: block; width: 100%; font-size: clamp(34px, 5vw, 64px); font-stretch: 62%; font-weight: 700; padding: 4px 14px; margin-left: -14px; line-height: 1.15; }
+.menu-l ul button:hover, .menu-l ul button:focus-visible { background: var(--ink); color: var(--bg); outline: 0; }
+.menu-l p { color: var(--sz); }
+.menu-r { border-left: 1px solid var(--ln); }
+
+[data-screen="utwory"] { display: flex; flex-direction: column; overflow: hidden; }
+.tlo-bpm { position: absolute; right: clamp(20px, 6vw, 96px); top: 15vh; font-size: min(14vw, 24vh);font-stretch: 125%; font-weight: 900; letter-spacing: -.06em; line-height: .8; color: transparent; -webkit-text-stroke: 1px #333; pointer-events: none; }
+.uklad { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(24px, 5vw, 80px); position: relative; }
+.lewa { display: flex; flex-direction: column; min-height: 0; }
+.szukaj { display: flex; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 8px; }
+.szukaj input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; }
+.lista { overflow-y: auto; scrollbar-width: none; }
+.lista button { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px; width: 100%; padding: 14px 12px; border-bottom: 1px solid var(--ln); }
+.lista b { font-size: clamp(19px, 2vw, 28px); font-stretch: 75%; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lista small { grid-column: 1; color: var(--sz); font-size: 13px; }
+.lista em { grid-area: 1 / 2 / 3 / 3; font-style: normal; font-size: 20px; font-stretch: 62%; }
+.lista [aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.lista [aria-selected="true"] small { color: #444; }
+.opcje { align-self: end; display: grid; gap: 20px; background: #000d; }
+.opcje h2 { font-size: clamp(30px, 3.4vw, 48px); overflow-wrap: anywhere; }
+.opcje .meta { display: flex; gap: 20px; color: var(--sz); flex-wrap: wrap; }
+/* tykacz tempa: mały, żeby nic nie migało po oczach */
+.takt { height: 3px; background: var(--ink); transform-origin: left; animation: takt var(--beat) cubic-bezier(.1, .7, .3, 1) infinite; }
+@keyframes takt { from { transform: scaleX(1); } to { transform: scaleX(.04); } }
+.seg, [data-poziomy] { display: flex; border: 1px solid var(--ln); }
+.seg button, [data-poziomy] button { flex: 1; padding: 10px 12px; text-align: center; color: var(--sz); white-space: nowrap; }
+.seg [aria-pressed="true"], [data-poziomy] [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+[data-poziomy] { display: grid; grid-template-columns: repeat(3, 1fr); }
+[data-poziomy] small { display: block; font-size: 22px; font-weight: 800; font-stretch: 125%; }
+.dodatki { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.graj { background: var(--ink); color: var(--bg); font-size: clamp(34px, 3.6vw, 52px); padding: 18px 24px; text-align: center; transition: letter-spacing .2s; }
+.graj:hover { letter-spacing: .04em; }
+
+[data-screen="gra"] { display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; }
+[data-screen="gra"] .pole { grid-column: 2; border-inline: 1px solid var(--ln); position: relative; min-height: 0; }
+.hud { position: absolute; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 3vw, 40px); }
+.hud.l { left: 0; top: 0; } .hud.r { right: 0; top: 0; text-align: right; }
+.hud b { display: block; font-size: clamp(22px, 3vw, 40px); }
+.hud span { color: var(--sz); }
+.postep { position: fixed; left: 0; top: 0; right: 0; height: 3px; background: var(--ink); transform-origin: left; transform: scaleX(0); z-index: 2; }
+.zycie { position: absolute; left: -7px; bottom: 18%; width: 3px; height: 50%; background: linear-gradient(0deg, #fff 72%, var(--ln) 72%); }
+.combo { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: clamp(56px, 9vw, 96px); pointer-events: none; }
+.ocena { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 24px; font-stretch: 125%; font-weight: 800; pointer-events: none; }
+.pauza { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); translate: -50% 0; color: var(--sz); padding: 10px 20px; z-index: 2; }
+
+.wyn { max-width: 900px; margin: 0 auto; min-height: 100%; display: grid; align-content: center; gap: 24px; padding: 28px 20px; }
+.ranga { font-size: clamp(140px, 30vw, 300px); }
+.pkt { font-size: clamp(40px, 8vw, 88px); }
+.czworka { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--ink); }
+.czworka div { padding: 14px 0; } .czworka b { display: block; font-size: 30px; font-stretch: 62%; } .czworka span { color: var(--sz); font-size: 13px; }
+[data-wykres] { display: flex; align-items: flex-end; gap: 3px; height: 70px; }
+[data-wykres] i { flex: 1; background: var(--ink); transform-origin: bottom; animation: wyrost .5s calc(var(--i) * 18ms) both; }
+@keyframes wyrost { from { transform: scaleY(0); } }
+.rzad { display: flex; gap: 12px; flex-wrap: wrap; }
+.rzad .graj { flex: 1; font-size: 28px; }
+.rzad .drugi { border: 1px solid var(--ink); padding: 18px 24px; }
+
+.tresc { max-width: 880px; margin: 0 auto; }
+.grupa { margin-bottom: 48px; }
+.grupa h2 { font-size: 30px; font-stretch: 125%; font-weight: 900; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.wiersz { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--ln); min-height: 66px; }
+.wiersz .pole { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+input[type="range"] { accent-color: var(--ink); width: min(240px, 60vw); }
+.przel { width: 54px; height: 28px; border: 1px solid var(--ink); position: relative; }
+.przel::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--sz); transition: translate .18s; }
+.przel[aria-checked="true"]::after { translate: 26px 0; background: var(--ink); }
+.mini, kbd { border: 1px solid var(--ln); padding: 8px 14px; font: inherit; display: inline-block; }
+.klawisze { display: flex; gap: 6px; }
+
+.poziom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; margin-bottom: 32px; }
+.poziom b { font-size: clamp(44px, 8vw, 88px); font-stretch: 125%; font-weight: 900; line-height: .9; }
+.pasek { grid-column: 1 / -1; height: 8px; background: var(--ln); } .pasek u { display: block; height: 100%; background: var(--ink); }
+.liczby { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.liczby b { display: block; font-size: 34px; font-stretch: 62%; } .liczby span, figcaption { color: var(--sz); }
+.trend svg { width: 100%; height: 140px; margin: 10px 0 28px; } .trend polyline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ostatnie li { display: grid; grid-template-columns: 1fr 90px 80px; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ln); }
+.ostatnie b { text-align: right; }
+
+@media (max-width: 760px) {
+  [data-screen="menu"] { grid-template-columns: 1fr; }
+  .menu-r { display: none; }
+  .scr { padding-inline: 16px; }
+  [data-screen="utwory"] header nav .link:first-child { display: none; }
+  .uklad { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  .opcje { gap: 10px; border-top: 1px solid var(--ink); padding-top: 12px; }
+  .opcje h2, .opcje .meta, .takt { display: none; }
+  [data-poziomy] small { display: none; }
+  .graj { padding: 12px; }
+  .tlo-bpm { display: none; }
+  [data-screen="gra"] { grid-template-columns: 1fr; }
+  [data-screen="gra"] .pole { grid-column: 1; border: 0; }
+  .zycie { left: 3px; }
+  .hud span { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<main data-screen="menu" hidden>
+  <div class="menu-l">
+    <h1 class="logo gruby">STROBE</h1>
+    <ul>
+      <li><button data-go="utwory">Graj</button></li>
+      <li><button data-go="profil">Profil</button></li>
+      <li><button data-go="ustawienia">Ustawienia</button></li>
+    </ul>
+    <p>wersja 2.0</p>
+  </div>
+  <div class="menu-r"><canvas data-board="demo" aria-hidden="true"></canvas></div>
+</main>
+
+<main class="scr" data-screen="utwory" hidden>
+  <span class="tlo-bpm" data-f="bpm" aria-hidden="true"></span>
+  <header><h1 class="gruby">Utwory</h1><nav><button class="link" data-go="menu">Menu</button><button class="link" data-go="profil">Profil</button><button class="link" data-go="ustawienia">Ustawienia</button></nav></header>
+  <div class="uklad">
+    <div class="lewa">
+      <div class="szukaj"><input placeholder="Szukaj lub wklej link" aria-label="Szukaj lub wklej link"><button class="link">Szukaj</button><button class="link">Dodaj plik</button></div>
+      <ul class="lista" id="lista"></ul>
+    </div>
+    <div class="opcje">
+      <h2 class="gruby" data-f="tytul"></h2>
+      <div class="meta"><span data-f="autor"></span><span><span data-f="bpm"></span> BPM</span><span data-f="rekord"></span></div>
+      <i class="takt"></i>
+      <span class="seg" data-seg><button aria-pressed="true">Kafle</button><button aria-pressed="false">Kółka</button></span>
+      <div data-poziomy></div>
+      <div class="dodatki"><button class="link">Mody</button><button class="link">Edytuj nuty</button><button class="link">Ulubiony</button><button class="link">Usuń</button></div>
+      <button class="graj gruby" data-go="gra">Graj</button>
+    </div>
+  </div>
+</main>
+
+<main data-screen="gra" hidden>
+  <i class="postep" data-prog></i>
+  <div class="hud l"><b data-f="tytul" style="font-size:18px"></b><span>Hard</span></div>
+  <div class="hud r"><b class="gruby" data-score>0</b><span>98,40%</span></div>
+  <div class="pole">
+    <canvas data-board="gra"></canvas>
+    <i class="zycie"></i>
+    <div class="combo gruby" data-combo></div>
+    <div class="ocena" data-judge>PERFECT</div>
+  </div>
+  <button class="pauza" data-go="wyniki">Zakończ i pokaż wynik</button>
+</main>
+
+<main data-screen="wyniki" hidden>
+  <div class="wyn">
+    <div><span class="ranga gruby">S</span></div>
+    <div><h2 class="gruby" style="font-size:32px" data-f="tytul"></h2><p style="color:var(--sz)">Hard, kafle. Nowy rekord, +180 XP</p></div>
+    <div class="pkt gruby">1 284 600</div>
+    <div class="czworka"><div><b>312</b><span>perfect</span></div><div><b>41</b><span>great</span></div><div><b>6</b><span>good</span></div><div><b>2</b><span>miss</span></div></div>
+    <div data-wykres></div>
+    <div class="rzad"><button class="graj gruby" data-go="gra">Jeszcze raz</button><button class="drugi" data-go="utwory">Wybór utworu</button></div>
+  </div>
+</main>
+
+<main class="scr" data-screen="ustawienia" hidden>
+  <div class="tresc"><header><h1 class="gruby">Ustawienia</h1><nav><button class="link" data-go="menu">Wróć</button></nav></header><div data-ustawienia></div></div>
+</main>
+
+<main class="scr" data-screen="profil" hidden>
+  <div class="tresc"><header><h1 class="gruby">Profil</h1><nav><button class="link" data-go="menu">Wróć</button></nav></header><div data-profil></div></div>
+</main>
+
+<script type="module">
+import { start, UTWORY } from './wspolne.js';
+document.getElementById('lista').innerHTML = UTWORY.map((u, i) => `<li><button data-song="${i}"><b>${u.t}</b><em>${u.bpm}</em><small>${u.a}</small></button></li>`).join('');
+start({
+  styl: { nuty: ['#fff', '#2ee6ff', '#2ee6ff', '#fff'], tory: '#1c1c1c', linia: '#fff', ksztalt: 'blok' },
+  onSelect: (i) => document.querySelector(`[data-song="${i}"]`)?.scrollIntoView({ block: 'nearest' }),
+});
+</script>
+</body>
+</html>

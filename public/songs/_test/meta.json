@@ -1,0 +1,82 @@
+{
+  "title": "TEST SIGNAL",
+  "artist": "STROBE",
+  "genre": "rave",
+  "bpm": 140,
+  "offset": 0,
+  "audio": "audio.ogg",
+  "previewStart": 24,
+  "levels": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "theme": {
+    "a": "#8a2bff",
+    "b": "#14e0ff",
+    "c": "#d9d9ff",
+    "tunnel": 0.8,
+    "beams": 0.5,
+    "grid": 0.3,
+    "glitch": 0.3,
+    "smoke": 0.5,
+    "strobe": 0.2
+  },
+  "sections": [
+    {
+      "t": 0,
+      "name": "intro",
+      "intensity": 0.3
+    },
+    {
+      "t": 6.857,
+      "name": "build",
+      "intensity": 0.62
+    },
+    {
+      "t": 13.714,
+      "name": "drop",
+      "intensity": 0.95,
+      "theme": {
+        "a": "#ff2a6d",
+        "b": "#8a2bff",
+        "beams": 0.9,
+        "glitch": 0.6
+      }
+    },
+    {
+      "t": 27.429,
+      "name": "break",
+      "intensity": 0.2,
+      "theme": {
+        "a": "#14e0ff",
+        "b": "#3b2bff",
+        "tunnel": 0.9,
+        "beams": 0.15,
+        "glitch": 0.1
+      }
+    },
+    {
+      "t": 34.286,
+      "name": "build",
+      "intensity": 0.62
+    },
+    {
+      "t": 41.143,
+      "name": "drop",
+      "intensity": 0.95,
+      "theme": {
+        "a": "#ff2a6d",
+        "b": "#8a2bff",
+        "beams": 0.9,
+        "glitch": 0.6
+      }
+    },
+    {
+      "t": 54.857,
+      "name": "outro",
+      "intensity": 0.25
+    }
+  ]
+}

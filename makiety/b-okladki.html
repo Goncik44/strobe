@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STROBE — B: Okładki</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wspolne.css">
+<style>
+/* B: jasna gra. Każdy utwór ma wygenerowaną okładkę płyty w swoim kolorze; przegląda się je jak skrzynkę z winylami. */
+:root { --bg: #e4e7ec; --pap: #f8f9fb; --ink: #12141a; --sz: #5d6472; --ln: #c6cbd4; --song: #ff4d2e; }
+body { background: var(--bg); color: var(--ink); font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+[data-screen] { background: var(--bg); }
+h1, h2, .duzy { font-weight: 800; letter-spacing: -.03em; line-height: .95; }
+.scr { padding: max(20px, env(safe-area-inset-top)) clamp(16px, 5vw, 72px) 24px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header h1 { font-size: clamp(26px, 3vw, 40px); }
+header nav { display: flex; gap: 8px; }
+.pig { border-radius: 99px; padding: 10px 18px; background: var(--pap); white-space: nowrap; transition: background .15s, color .15s; text-align: center; }
+.pig:hover { background: var(--ink); color: var(--pap); }
+
+[data-screen="menu"] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(20px, 4vh, 44px); padding: 24px; text-align: center; }
+.logo { font-size: clamp(64px, 14vw, 200px); font-stretch: 75%; }
+.polka { display: flex; justify-content: center; height: clamp(120px, 24vh, 240px); width: 100%; overflow: hidden; }
+.polka > div { height: 100%; aspect-ratio: 1; margin-left: -5vh; box-shadow: -12px 0 24px #0002; transition: translate .3s cubic-bezier(.2, .8, .2, 1); }
+.polka > div:hover { translate: 0 -14px; }
+.menu-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.menu-nav .pig { font-size: 20px; padding: 16px 30px; }
+.menu-nav .glowny { background: var(--ink); color: var(--pap); }
+
+[data-screen="utwory"] { display: flex; flex-direction: column; overflow: hidden; gap: 14px; }
+.szukaj { display: flex; gap: 8px; width: min(560px, 100%); margin: 0 auto; }
+.szukaj input { flex: 1; min-width: 0; border: 0; border-radius: 99px; padding: 11px 18px; background: var(--pap); }
+.skrzynka { flex: 1; min-height: 120px; display: flex; align-items: center; gap: clamp(14px, 2.4vw, 36px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px calc(50% - min(17vh, 130px)); }
+.skrzynka button { flex: none; width: min(34vh, 260px); aspect-ratio: 1; scroll-snap-align: center; scale: .74; opacity: .65; transition: scale .35s cubic-bezier(.2, .9, .2, 1), opacity .35s, box-shadow .35s; }
+.skrzynka [aria-selected="true"] { scale: 1; opacity: 1; box-shadow: 0 30px 40px -22px var(--song); }
+.okladka { display: block; width: 100%; height: 100%; }
+.podpis { text-align: center; }
+.podpis h2 { font-size: clamp(26px, 4.4vh, 46px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.podpis p { color: var(--sz); display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+.pulpit { display: grid; gap: 10px; width: min(720px, 100%); margin: 0 auto; }
+.seg, [data-poziomy] { display: flex; background: var(--pap); border-radius: 99px; padding: 4px; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button, [data-poziomy] button { flex: 1; padding: 9px 14px; border-radius: 99px; text-align: center; white-space: nowrap; transition: background .18s, color .18s; }
+.seg [aria-pressed="true"], [data-poziomy] [aria-pressed="true"] { background: var(--ink); color: var(--pap); }
+[data-poziomy] small { margin-left: 6px; opacity: .55; }
+.dodatki { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.dodatki .pig { padding: 7px 14px; font-size: 14px; }
+.graj { background: var(--song); color: #fff; border-radius: 99px; font-size: 28px; font-weight: 800; padding: 16px; text-align: center; transition: scale .12s; }
+.graj:active { scale: .97; }
+
+[data-screen="gra"] { background: #101218; color: #fff; display: flex; flex-direction: column; align-items: center; }
+.postep { position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--song); transform-origin: left; transform: scaleX(0); }
+.belka { width: min(460px, 100%); display: grid; grid-template-columns: 52px 1fr auto auto; gap: 12px; align-items: center; padding: max(16px, env(safe-area-inset-top)) 12px 10px; }
+.belka .mala { width: 52px; height: 52px; }
+.belka b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.belka span { color: #9aa1b0; font-size: 13px; }
+.belka .wynik { text-align: right; font-size: 26px; font-weight: 800; }
+.belka .pig { background: #232733; padding: 10px 14px; }
+.zycie { width: min(436px, calc(100% - 24px)); height: 6px; border-radius: 9px; background: linear-gradient(90deg, var(--song) 72%, #262a35 72%); }
+.pole { flex: 1; min-height: 0; width: min(460px, 100%); position: relative; }
+.combo { position: absolute; left: 0; right: 0; top: 28%; text-align: center; font-size: 88px; pointer-events: none; }
+.ocena { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 28px; font-weight: 800; pointer-events: none; }
+
+.wyn { min-height: 100%; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 480px); align-content: center; justify-content: center; gap: clamp(20px, 5vw, 64px); padding: 24px 16px; }
+.wyn .duza { position: relative; aspect-ratio: 1; box-shadow: 0 40px 60px -30px var(--song); }
+.naklejka { position: absolute; right: -22px; bottom: -22px; width: 130px; height: 130px; border-radius: 50%; background: var(--pap); display: grid; place-items: center; font-size: 76px; box-shadow: 0 8px 24px #0003; rotate: -8deg; animation: nakl .5s .25s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes nakl { from { scale: 2; opacity: 0; } }
+.karta { background: var(--pap); border-radius: 24px; padding: 24px; display: grid; gap: 16px; align-content: center; }
+.pkt { font-size: clamp(42px, 7vw, 68px); }
+.czworka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.czworka div { background: var(--bg); border-radius: 14px; padding: 10px; } .czworka b { display: block; font-size: 24px; } .czworka span { color: var(--sz); font-size: 12px; }
+[data-wykres] { display: flex; align-items: flex-end; gap: 3px; height: 60px; }
+[data-wykres] i { flex: 1; background: var(--song); border-radius: 3px 3px 0 0; transform-origin: bottom; animation: wyrost .5s calc(var(--i) * 18ms) both; }
+@keyframes wyrost { from { transform: scaleY(0); } }
+.rzad { display: flex; gap: 8px; } .rzad .graj { flex: 1; font-size: 20px; padding: 14px; } .rzad .pig { background: var(--bg); padding-block: 14px; }
+
+.tresc { max-width: 780px; margin: 0 auto; }
+header + div { margin-top: 24px; }
+.grupa { background: var(--pap); border-radius: 24px; padding: 20px 22px 6px; margin-bottom: 16px; }
+.grupa h2 { font-size: 24px; margin-bottom: 4px; }
+.wiersz { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--ln); min-height: 66px; }
+.wiersz:first-of-type { border: 0; }
+.wiersz .pole { flex: none; width: auto; min-height: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%; }
+.wiersz .seg { background: var(--bg); }
+input[type="range"] { accent-color: var(--ink); width: min(230px, 56vw); }
+.przel { width: 52px; height: 30px; border-radius: 99px; background: var(--ln); position: relative; transition: background .2s; }
+.przel::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .25s cubic-bezier(.2, 1.4, .4, 1); }
+.przel[aria-checked="true"] { background: var(--ink); } .przel[aria-checked="true"]::after { translate: 22px 0; }
+.mini, kbd { background: var(--bg); border-radius: 10px; padding: 9px 14px; font: inherit; }
+.klawisze { display: flex; gap: 6px; }
+
+.poziom, .liczby > div, .trend, .ostatnie { background: var(--pap); border-radius: 20px; padding: 20px; }
+.poziom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; margin-bottom: 14px; }
+.poziom b { font-size: clamp(38px, 7vw, 64px); line-height: .9; }
+.pasek { grid-column: 1 / -1; height: 14px; border-radius: 99px; background: var(--bg); overflow: hidden; } .pasek u { display: block; height: 100%; background: var(--song); }
+.liczby { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.liczby b { display: block; font-size: 30px; } .liczby span, figcaption { color: var(--sz); font-size: 14px; }
+.trend { margin-bottom: 14px; } .trend svg { width: 100%; height: 120px; margin-top: 10px; } .trend polyline { fill: none; stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.ostatnie li { display: grid; grid-template-columns: 1fr 80px 70px; gap: 10px; padding: 11px 0; border-top: 1px solid var(--ln); } .ostatnie li:first-child { border: 0; } .ostatnie b { text-align: right; }
+
+@media (max-width: 760px) {
+  .skrzynka { padding-inline: calc(50% - min(13vh, 36vw)); }
+  .skrzynka button { width: min(26vh, 72vw); }
+  header h1 { display: none; }
+  header { justify-content: center; }
+  .wyn { grid-template-columns: minmax(0, 420px); }
+  .wyn .duza { width: 55%; margin: 0 auto; }
+  .naklejka { width: 90px; height: 90px; font-size: 50px; }
+}
+</style>
+</head>
+<body>
+<main data-screen="menu" hidden>
+  <h1 class="logo duzy">STROBE</h1>
+  <div class="polka" id="polka" aria-hidden="true"></div>
+  <nav class="menu-nav"><button class="pig glowny" data-go="utwory">Graj</button><button class="pig" data-go="profil">Profil</button><button class="pig" data-go="ustawienia">Ustawienia</button></nav>
+</main>
+
+<main class="scr" data-screen="utwory" hidden>
+  <header><h1>Utwory</h1><nav><button class="pig" data-go="menu">Menu</button><button class="pig" data-go="profil">Profil</button><button class="pig" data-go="ustawienia">Ustawienia</button></nav></header>
+  <div class="szukaj"><input placeholder="Szukaj lub wklej link" aria-label="Szukaj lub wklej link"><button class="pig">Szukaj</button><button class="pig">Dodaj plik</button></div>
+  <div class="skrzynka" id="skrzynka"></div>
+  <div class="podpis"><h2 data-f="tytul"></h2><p><span data-f="autor"></span><span><span data-f="bpm"></span> BPM</span><span data-f="rekord"></span></p></div>
+  <div class="pulpit">
+    <span class="seg" data-seg><button aria-pressed="true">Kafle</button><button aria-pressed="false">Kółka</button></span>
+    <div data-poziomy></div>
+    <div class="dodatki"><button class="pig">Mody</button><button class="pig">Edytuj nuty</button><button class="pig">Ulubiony</button><button class="pig">Usuń</button></div>
+    <button class="graj" data-go="gra">Graj</button>
+  </div>
+</main>
+
+<main data-screen="gra" hidden>
+  <i class="postep" data-prog></i>
+  <div class="belka"><div class="mala" data-okladka></div><div style="min-width:0"><b data-f="tytul"></b><span data-f="autor"></span></div><div class="wynik" data-score>0</div><button class="pig" data-go="wyniki" aria-label="Zakończ i pokaż wynik">II</button></div>
+  <i class="zycie"></i>
+  <div class="pole"><canvas data-board="gra"></canvas><div class="combo duzy" data-combo></div><div class="ocena" data-judge>Perfect</div></div>
+</main>
+
+<main data-screen="wyniki" hidden>
+  <div class="wyn">
+    <div class="duza"><div class="okladka" data-okladka></div><span class="naklejka duzy">S</span></div>
+    <div class="karta">
+      <div><h2 data-f="tytul" style="font-size:28px"></h2><p style="color:var(--sz)">Hard, kafle. Nowy rekord, +180 XP</p></div>
+      <div class="pkt duzy">1 284 600</div>
+      <div class="czworka"><div><b>312</b><span>perfect</span></div><div><b>41</b><span>great</span></div><div><b>6</b><span>good</span></div><div><b>2</b><span>miss</span></div></div>
+      <div data-wykres></div>
+      <div class="rzad"><button class="graj" data-go="gra">Jeszcze raz</button><button class="pig" data-go="utwory">Wybór utworu</button></div>
+    </div>
+  </div>
+</main>
+
+<main class="scr" data-screen="ustawienia" hidden>
+  <div class="tresc"><header><h1 style="display:block">Ustawienia</h1><nav><button class="pig" data-go="menu">Wróć</button></nav></header><div data-ustawienia></div></div>
+</main>
+
+<main class="scr" data-screen="profil" hidden>
+  <div class="tresc"><header><h1 style="display:block">Profil</h1><nav><button class="pig" data-go="menu">Wróć</button></nav></header><div data-profil></div></div>
+</main>
+
+<script type="module">
+import { start, UTWORY } from './wspolne.js';
+// okładka liczona z utworu: pierścienie płyty, rytm pasków wynika z BPM
+function okladka(u, i) {
+  const k = u.kolor, ciemny = '#12141a', jasny = '#f8f9fb';
+  const wzory = [
+    () => Array.from({ length: 7 }, (_, n) => `<circle cx="50" cy="50" r="${46 - n * 6.4}" fill="${n % 2 ? k : ciemny}"/>`).join(''),
+    () => Array.from({ length: 9 }, (_, n) => `<rect x="${n * 11.2}" y="${(u.bpm * (n + 3)) % 55}" width="7" height="100" fill="${jasny}"/>`).join(''),
+    () => `<circle cx="100" cy="100" r="88" fill="${ciemny}"/><circle cx="100" cy="100" r="52" fill="${jasny}"/><circle cx="100" cy="100" r="22" fill="${ciemny}"/>`,
+    () => Array.from({ length: 36 }, (_, n) => `<circle cx="${10 + (n % 6) * 16}" cy="${10 + Math.floor(n / 6) * 16}" r="${1 + ((u.bpm + n * 7) % 7)}" fill="${jasny}"/>`).join(''),
+    () => `<path d="M0 100 50 0l50 100z" fill="${ciemny}"/><path d="M22 100 50 44l28 56z" fill="${jasny}"/>`,
+    () => Array.from({ length: 8 }, (_, n) => `<path d="M0 ${n * 14}L100 ${n * 14 - 26}v7L0 ${n * 14 + 7}z" fill="${ciemny}"/>`).join(''),
+  ];
+  return `<svg class="okladka" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${k}"/>${wzory[i % wzory.length]()}</svg>`;
+}
+document.getElementById('skrzynka').innerHTML = UTWORY.map((u, i) => `<button data-song="${i}" aria-label="${u.t}">${okladka(u, i)}</button>`).join('');
+document.getElementById('polka').innerHTML = UTWORY.map((u, i) => `<div>${okladka(u, i)}</div>`).join('');
+const skrzynka = document.getElementById('skrzynka');
+const doSrodka = (i, od) => {
+  const b = skrzynka.children[i];
+  if (b.offsetWidth) skrzynka.scrollTo({ left: b.offsetLeft - skrzynka.offsetLeft - (skrzynka.clientWidth - b.offsetWidth) / 2, behavior: od });
+};
+let aktualny = 0;
+start({
+  styl: { nuty: ['#ff5a3d', '#ffd23d', '#3dd6ff', '#b96bff'], tory: '#232733', linia: '#e4e7ec', ksztalt: 'pigulka' },
+  onSelect: (i, u) => {
+    aktualny = i;
+    document.querySelectorAll('[data-okladka]').forEach((e) => (e.innerHTML = okladka(u, i)));
+    doSrodka(i, 'smooth');
+  },
+});
+document.querySelector('[data-screen="utwory"]').addEventListener('pokaz', () => requestAnimationFrame(() => doSrodka(aktualny, 'instant')));
+// przewijanie palcem też wybiera płytę
+let czekaj;
+skrzynka.addEventListener('scroll', () => {
+  clearTimeout(czekaj);
+  czekaj = setTimeout(async () => {
+    const srodek = skrzynka.getBoundingClientRect().left + skrzynka.clientWidth / 2;
+    const odl = (b) => { const r = b.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - srodek); };
+    const blisko = [...skrzynka.children].reduce((a, b) => (odl(b) < odl(a) ? b : a));
+    if (+blisko.dataset.song !== aktualny) (await import('./wspolne.js')).wybierz(+blisko.dataset.song);
+  }, 140);
+});
+</script>
+</body>
+</html>

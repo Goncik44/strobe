@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wystukaj beat</title>
+<style>
+  body { margin: 0 auto; max-width: 640px; padding: 20px 16px 220px; background: #0b0b12; color: #e9e9ee; font: 16px/1.5 system-ui, sans-serif; }
+  section { border: 1px solid #2a2a38; border-radius: 10px; padding: 14px; margin: 14px 0; }
+  section.on { border-color: #e9e9ee; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  button { font: inherit; color: inherit; background: #1a1a27; border: 1px solid #3a3a4e; border-radius: 8px; padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  p { margin: 8px 0; color: #a9a9ba; }
+  #tap { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 640px; margin: 0 auto; height: 150px; font-size: 24px; font-weight: 700; touch-action: none; user-select: none; }
+  #tap:active, #tap.hit { background: #e9e9ee; color: #0b0b12; }
+  textarea { width: 100%; box-sizing: border-box; height: 90px; background: #12121c; color: #e9e9ee; border: 1px solid #3a3a4e; border-radius: 8px; padding: 10px; }
+</style>
+</head>
+<body>
+<h1>Wystukaj beat</h1>
+<p>Dla każdego utworu kliknij ▶ i stukaj <b>spacją</b> (albo w duży przycisk na dole) jak przy tupaniu nogą do muzyki: równo, na każde uderzenie, przez całe 40 sekund. Nie musi być idealnie. Jak coś pójdzie źle, kliknij ▶ jeszcze raz.</p>
+<div id="songs">Wczytuję…</div>
+<p id="saved"></p>
+<textarea id="out" readonly placeholder="Zapis stuknięć (do wklejenia tylko, gdyby automatyczny zapis się nie udał)"></textarea>
+<button id="tap" type="button">STUKAJ (spacja)</button>
+
+<script type="module">
+import { audio } from '/src/audio/engine.ts';
+
+const SECONDS = 40;
+const results = {};
+let run = null; // { id, t0, from, taps, source, box }
+
+const tapButton = document.querySelector('#tap');
+
+function tap(eventTime) {
+  if (!run) return;
+  // chwila, w której gracz SŁYSZY ten moment utworu (zegar wyjścia dźwięku), minus opóźnienie obsługi zdarzenia
+  const heard = audio.heardNow() - (performance.now() - eventTime) / 1000;
+  const t = heard - run.t0 + run.from;
+  if (t < run.from || t > run.from + SECONDS) return;
+  run.taps.push(+t.toFixed(3));
+  run.box.querySelector('.count').textContent = `stuknięć: ${run.taps.length}`;
+  tapButton.classList.add('hit');
+  setTimeout(() => tapButton.classList.remove('hit'), 60);
+}
+tapButton.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(e.timeStamp); });
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  if (!e.repeat) tap(e.timeStamp);
+});
+window.addEventListener('keyup', (e) => e.code === 'Space' && e.preventDefault());
+
+async function save() {
+  const report = { stukanie: results, urzadzenie: { dotyk: false }, kiedy: new Date().toISOString() };
+  document.querySelector('#out').value = JSON.stringify(report.stukanie);
+  const note = document.querySelector('#saved');
+  try {
+    const r = await fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+    if (!r.ok) throw new Error();
+    note.textContent = `Zapisane na komputerze: ${Object.keys(results).length} z ${document.querySelectorAll('#songs section').length} utworów.`;
+  } catch {
+    note.textContent = 'Nie udało się zapisać automatycznie — skopiuj tekst z pola poniżej i wklej mi.';
+  }
+}
+
+function finish(done) {
+  if (!run) return;
+  const r = run;
+  run = null;
+  try { r.source.stop(); } catch {}
+  r.box.classList.remove('on');
+  if (!done) return;
+  const ok = r.taps.length >= 20;
+  r.box.querySelector('.count').textContent = ok ? `gotowe ✓ (${r.taps.length})` : `za mało stuknięć (${r.taps.length}) — spróbuj jeszcze raz`;
+  if (!ok) return;
+  results[r.id] = { od: r.from, stukniecia: r.taps };
+  void save();
+}
+
+async function start(id, buffer, from, box) {
+  await audio.unlock();
+  finish(false);
+  const source = audio.ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audio.ctx.destination);
+  const t0 = audio.ctx.currentTime + 0.5;
+  source.start(t0, from, SECONDS);
+  run = { id, t0, from, taps: [], source, box };
+  const mine = run;
+  source.onended = () => run === mine && finish(true);
+  box.classList.add('on');
+  box.querySelector('.count').textContent = 'stukaj…';
+}
+
+const list = document.querySelector('#songs');
+const ids = (await (await fetch('/songs/index.json')).json()).filter((id) => id !== '_test');
+list.textContent = ids.length ? '' : 'Brak utworów w public/songs.';
+const decoder = new OfflineAudioContext(2, 1, 48000);
+for (const id of ids) {
+  try {
+    const meta = await (await fetch(`/songs/${id}/meta.json`)).json();
+    const buffer = await decoder.decodeAudioData(await (await fetch(`/songs/${id}/${meta.audio}`)).arrayBuffer());
+    const from = Math.max(0, Math.min(meta.previewStart ?? 0, buffer.duration - SECONDS));
+    const box = document.createElement('section');
+    const title = document.createElement('h2');
+    title.textContent = meta.title;
+    const go = document.createElement('button');
+    go.textContent = '▶ START';
+    go.onclick = () => { go.blur(); void start(id, buffer, from, box); };
+    const stop = document.createElement('button');
+    stop.textContent = '■ STOP';
+    stop.onclick = () => { stop.blur(); finish(false); box.querySelector('.count').textContent = 'przerwane'; };
+    const count = document.createElement('span');
+    count.className = 'count';
+    box.append(title, go, stop, count);
+    list.append(box);
+  } catch (e) {
+    const p = document.createElement('p');
+    p.textContent = `Nie wczytano ${id}: ${e.message}`;
+    list.append(p);
+  }
+}
+</script>
+</body>
+</html>
