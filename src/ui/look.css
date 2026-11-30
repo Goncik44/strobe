@@ -575,3 +575,12 @@ html #hud #hcl { text-indent: .5em; }
   html #hud .judge { text-indent: .24em; }
   html #hud #hcl { display: block; text-align: center; }
 }
+
+/* ================= wybrany utwór: jedna kreska, równy kształt ================= */
+html #select .song > .soczewka::after { display: none; } /* została kolorowa kreska karty — druga była zbędna */
+@media (max-width: 700px), (max-aspect-ratio: 3/4) {
+  /* telefon: wybrana karta nie wysuwa się w bok (ucinało ją z prawej), podświetlenie ma równe rogi */
+  html #select .song, html #select .song.sel { transform: none; padding-left: 14px; }
+  html #select .song > .soczewka { inset: 0; border-radius: 18px; background: color-mix(in srgb, var(--lc) 38%, transparent); }
+  html #select .songs { padding-right: 0; }
+}
