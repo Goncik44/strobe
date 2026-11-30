@@ -607,7 +607,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--acc2); outl
 .selbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 520px) 1fr; gap: clamp(24px, 4vw, 70px); }
 .songlist { flex: none; min-height: 0; }
 .listwrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.songs { flex: 1; overflow-x: hidden; padding-right: 6px; }
+/* prawy margines ≥ wysunięcie wybranej karty (16px): inaczej `scrollIntoView` przewija listę w bok */
+.songs { flex: 1; overflow-x: hidden; padding-right: 18px; }
 .song, .song.sel, .song:active { transform: none; }
 .song { padding: 14px 18px 14px 0; flex: none; }
 .song.sel { background: linear-gradient(90deg, color-mix(in srgb, var(--c1, #8a2bff) 22%, rgba(14,14,22,.85)), rgba(14,14,22,.78)); }
