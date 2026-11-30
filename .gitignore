@@ -31,3 +31,6 @@ android/app/src/main/res/mipmap-xxxhdpi/
 *.keystore
 android/**/build/
 android/.gradle/
+
+# notatki robocze
+CLAUDE.md

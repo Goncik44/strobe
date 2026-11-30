@@ -4,7 +4,7 @@ name: release
 on:
   push:
     branches: [master, main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 concurrency: release
 permissions:
@@ -89,4 +89,8 @@ jobs:
           tag_name: build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           name: STROBE
+          body: |
+            **Android:** STROBE.apk
+            **Windows:** STROBE-instalator.exe albo STROBE-portable.exe (bez instalacji)
+            **W przeglądarce:** https://strobe-game.pages.dev
           files: out/*
