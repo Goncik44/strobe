@@ -57,7 +57,7 @@ window.hudOverlaps = function hudOverlaps() {
   hud.insertAdjacentHTML('beforeend', '<div class="reward fire"><i class="rays"></i><i class="ring"></i><b>100</b><span>UNSTOPPABLE</span><em>×5</em></div><div class="gain">+125 000</div>');
   document.getAnimations().forEach((a) => { try { if (a.effect.getTiming().iterations !== Infinity) { a.pause(); a.currentTime = a.effect.target?.closest?.('.reward, .gain') ? 600 : a.effect.getComputedTiming().endTime; } } catch {} });
   j.getAnimations().forEach((a) => a.cancel());
-  const items = ['.songtag', '.scoreblock', '.gain', '#hcombo', '.reward b', '.reward span', '.reward em', '.judge', '.early', '.pausebtn', '.ebar', '.rp-badge', '.rp-lanes']
+  const items = ['.songtag', '.scoreblock', '.gain', '#hcombo', '.reward b', '.reward span', '.reward em', '.judge', '.early', '.pausebtn', '.ebar', '.rp-badge', '.rp-lanes', '.health']
     .map((q) => { const e = hud.querySelector(q); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { q, r } : null; }).filter(Boolean);
   const bad = [];
   for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
@@ -67,4 +67,41 @@ window.hudOverlaps = function hudOverlaps() {
   }
   const outside = items.filter(({ r }) => r.left < -2 || r.right > innerWidth + 2).map((i) => i.q);
   return { size: `${innerWidth}x${innerHeight}`, nachodzi: bad, wystaje: outside };
+};
+
+// Menu na wielu telefonach naraz: każdy rozmiar w osobnej ramce. `await menuSizes([[375,667], …])`.
+window.menuSizes = async function menuSizes(sizes) {
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = [];
+  for (const [W, H] of sizes) {
+    const f = document.createElement('iframe');
+    f.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;border:0;z-index:9999`;
+    f.src = `/?size=${W}x${H}`;
+    document.body.appendChild(f);
+    let d;
+    for (let i = 0; i < 80; i++) {
+      await w(250);
+      d = f.contentDocument;
+      if (d?.querySelector('#menu.on') && !d.getElementById('gate')) break;
+    }
+    await w(500);
+    try { d.getAnimations().forEach((a) => { try { if (a.effect.getTiming().iterations !== Infinity) a.finish(); } catch {} }); } catch {}
+    await w(100);
+    const R = (q) => d.querySelector(q)?.getBoundingClientRect();
+    const logo = R('#menu .logo'), head = R('#menu .mhead'), deck = R('#menu .mdeck'), about = R('#menu .aboutlink'), play = R('#menu .mbtn.play');
+    const problems = [];
+    if (!deck || !logo) problems.push('menu nie wstało');
+    else {
+      if (head.bottom > deck.top - 12) problems.push('logo za blisko przycisków');
+      if (logo.left < 0 || logo.right > W + 1) problems.push('logo wystaje');
+      if (deck.left < 8 || deck.right > W - 8) problems.push('przyciski przy krawędzi');
+      if (about.bottom > H - 34) problems.push(`za nisko (zostaje ${Math.round(H - about.bottom)} px, pasek iPhone'a ma 34)`);
+      if (play.height < 60) problems.push('GRAJ za mały');
+      const small = [...d.querySelectorAll('#menu .mbtn')].filter((b) => b.getBoundingClientRect().height < 44);
+      if (small.length) problems.push('przycisk niższy niż 44 px');
+    }
+    out.push({ size: `${W}x${H}`, graj: play && `${Math.round((play.top / H) * 100)}% wysokości`, dol: about && Math.round(H - about.bottom), problems });
+    f.remove();
+  }
+  return out;
 };
