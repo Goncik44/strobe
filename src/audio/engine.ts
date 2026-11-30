@@ -83,9 +83,10 @@ class AudioEngine {
   }
 
   async unlock() {
-    // iPhone: graj mimo przełącznika wyciszenia (tam, gdzie przeglądarka to wspiera)
+    // iPhone: „ambient” = dźwięk gry, nie odtwarzacz — nie pokazuje się w Dynamic Island ani na ekranie blokady.
+    // Cena: przełącznik wyciszenia wycisza też grę („playback” grał mimo niego, ale był widoczny jako muzyka).
     const session = (navigator as any).audioSession;
-    if (session) try { session.type = 'playback'; } catch { /* ignore */ }
+    if (session) try { session.type = 'ambient'; } catch { /* ignore */ }
     this.init();
     if (this.ctx.state !== 'running') {
       try {
