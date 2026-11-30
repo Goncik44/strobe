@@ -5,7 +5,7 @@ Stack: Vite + TypeScript + PixiJS v8 (WebGL, shadery GLSL w src/render/shaders.t
 
 ## Ustalenia z użytkownikiem (obowiązują)
 - Platforma: przeglądarka. Lokalnie `npm run dev`; publicznie **Cloudflare Pages**, projekt Pages `strobe-game` → https://strobe-game.pages.dev. Root projektu = `dist-cloud/`, API w `dist-cloud/_worker.js` (Pages Advanced Mode). Kolejne wdrożenia: `npm run deploy:pages`, lokalny podgląd `npm run preview:pages`. Wariant Workers działa dalej (`npm run deploy:worker`, konfiguracja `wrangler.workers.jsonc`), ale nie jest główny.
-- Tytuł/menu/metadane NIE zawierają nazwy ani nicku użytkownika ("XLIV"). Tytuł: STROBE (src/config.ts + index.html).
+- Tytuł i metadane NIE zawierają nazwy ani nicku użytkownika. Tytuł: STROBE (src/config.ts + index.html). Wyjątek (decyzja użytkownika): „XLIV” na planszy demo w menu oraz autor i testerzy w oknie „o projekcie” zostają.
 - Styl dorosły, nie dziecinny: klub/industrial + abstrakcyjne shadery, surowa typografia, bez maskotek/emoji/cukierkowych kolorów. Scenerie zmieniają się subtelnie z muzyką (sekcje intro/build/drop/break w meta.json).
 - Grafika, animacje i efekty mają być bardzo dopracowane. Priorytet jakości wizualnej.
 - Utwory dostarcza użytkownik (pliki audio z YT, sam je pobiera). Beatmapy do utworów w repozytorium układamy RĘCZNIE; analiza audio jest tylko podkładem. Import w grze generuje beatmapę automatycznie na potrzeby danego urządzenia.

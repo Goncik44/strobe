@@ -137,7 +137,7 @@ export function buildMenu(parent: H, cb: MenuCbs) {
     about = h('div', 'ask');
     about.innerHTML = `<div class="askbox aboutbox"><div class="label">${L('ABOUT', 'O PROJEKCIE')}</div>
       <p>${TITLE} ${L('is a free browser rhythm game — no ads, accounts, installs or other slop. It has two modes, tiles and circles, and six difficulty levels.', 'to darmowa przeglądarkowa gra rytmiczna, bez reklam, kont, instalacji i innego slopu. Ma dwa tryby, kafle i kółka, oraz sześć poziomów trudności.')}</p>
-      <div class="author">${L('Author:', 'Autor:')} <b>GONCIK / XLIV</b></div>
+      <div class="author">${L('Author:', 'Autor:')} <b>GONCIK / XLIV</b><br>${L('Testers:', 'Testerzy:')} <b>GONCIK / XLIV</b> ${L('and', 'i')} <b>G4RNEK</b></div>
       <button type="button" class="pill">${L('CLOSE', 'ZAMKNIJ')}</button></div>`;
     about.addEventListener('click', (e) => {
       if (e.target === about || (e.target as Element).closest('button')) { audio.sfx.back(); closeAbout(); }

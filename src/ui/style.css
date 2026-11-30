@@ -967,6 +967,7 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 .askbox.aboutbox { background: #0d0d16; width: min(440px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 16px; text-align: left; }
 .aboutbox p { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--ink); }
 .aboutbox .author { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--dim); padding-top: 14px; border-top: 1px solid var(--line); }
+.aboutbox .author { line-height: 2.1; }
 .aboutbox .author b { color: var(--ink); }
 @media (max-width: 700px) { .aboutlink { align-self: center; margin-top: 10px; } }
 
