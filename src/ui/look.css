@@ -441,3 +441,17 @@ html #menu .mbtn:not(.play):hover svg { scale: 1.22; color: #fff; }
   html #menu .mbtn:not(.play):hover { background-image: radial-gradient(150px circle at var(--mx) var(--my), color-mix(in srgb, var(--mgla) 48%, transparent), transparent 72%); }
 }
 @media (prefers-reduced-motion: reduce) { html #menu .mbtn.play::after { display: none; } }
+
+/* ================= telefon ================= */
+@media (max-width: 900px) {
+  /* na telefonie plansza zajmuje całą szerokość, więc nazwa nie może liczyć miejsca „obok planszy” */
+  html #hud .songtag { left: 12px; max-width: 56vw; }
+  html #hud .scoreblock { right: 12px; }
+}
+@media (max-width: 700px), (max-aspect-ratio: 3/4) {
+  /* niższa skala trudności: dwa rzędy mieszczą się też na małym telefonie */
+  html #select .diffs .diff, html #select .diffs .diff.sel, html #select .diffs .diff.demon, html #select .diffs .diff.psycho { min-height: 74px; padding-top: 8px; gap: 3px; }
+  html #select .diffs .diff b { font-size: 24px; }
+  html #select .diffs .diff .dm { height: 20px; }
+  html #select .diffs .diff .dm i, html #select .diffs .diff .dm i.lit { height: calc(3px + (var(--d) * 6 + var(--k)) * .45px); }
+}
