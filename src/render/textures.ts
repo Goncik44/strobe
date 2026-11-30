@@ -26,13 +26,15 @@ function roundRect(g: CanvasRenderingContext2D, inset = 0) {
   const w = TILE_TEX_W - 2 * x;
   const h = TILE_TEX_H - 2 * x;
   g.beginPath();
-  g.roundRect(x, x, w, h, Math.max(4, 22 - inset));
+  // pad + promień nie może przekroczyć TILE_SLICE, inaczej narożniki się rozciągną
+  g.roundRect(x, x, w, h, Math.max(4, TILE_SLICE - TILE_PAD - inset));
 }
 
 export interface Textures {
   tileBody: Texture; // ciemne szkło (nietintowane)
   tileEdge: Texture; // neonowa krawędź z poświatą (tint = kolor toru)
-  tileFill: Texture; // jednolite wypełnienie (tint, niska alfa)
+  tileFill: Texture; // wypełnienie (tint = kolor toru)
+  tileMark: Texture; // świecąca pastylka: moment trafienia
   glow: Texture; // miękka kropka
   ring: Texture; // cienki pierścień
   beam: Texture; // pionowy gradient błysku toru
@@ -40,56 +42,67 @@ export interface Textures {
 }
 
 export function makeTextures(): Textures {
+  const inner = TILE_TEX_W - 2 * TILE_PAD;
+  const end = TILE_TEX_H - TILE_PAD;
   // --- szkło ---
   let { c, g } = canvas(TILE_TEX_W, TILE_TEX_H);
   roundRect(g);
-  let lg = g.createLinearGradient(0, TILE_PAD, 0, TILE_TEX_H - TILE_PAD);
-  lg.addColorStop(0, 'rgba(34,34,52,0.88)');
-  lg.addColorStop(0.5, 'rgba(10,10,18,0.9)');
-  lg.addColorStop(1, 'rgba(4,4,10,0.94)');
+  let lg = g.createLinearGradient(0, TILE_PAD, 0, end);
+  lg.addColorStop(0, 'rgba(30,30,54,0.9)');
+  lg.addColorStop(1, 'rgba(8,8,18,0.94)');
   g.fillStyle = lg;
   g.fill();
-  // połysk: jasna smuga przy lewej krawędzi i przy górze
-  g.save();
-  g.clip();
-  lg = g.createLinearGradient(TILE_PAD, 0, TILE_TEX_W - TILE_PAD, 0);
-  lg.addColorStop(0, 'rgba(255,255,255,0.16)');
-  lg.addColorStop(0.35, 'rgba(255,255,255,0.04)');
-  lg.addColorStop(0.36, 'rgba(255,255,255,0)');
-  g.fillStyle = lg;
-  g.fillRect(0, 0, TILE_TEX_W, TILE_TEX_H);
-  g.fillStyle = 'rgba(255,255,255,0.22)';
-  g.fillRect(TILE_PAD + 14, TILE_PAD + 4, TILE_TEX_W - 2 * TILE_PAD - 28, 2);
-  g.restore();
   const tileBody = tex(c);
 
-  // --- neonowa krawędź ---
+  // --- neonowa krawędź: mocna obwódka i cienka jasna linia w środku ---
   ({ c, g } = canvas(TILE_TEX_W, TILE_TEX_H));
   g.strokeStyle = '#fff';
   g.shadowColor = '#fff';
-  g.shadowBlur = 16;
-  g.lineWidth = 4;
-  roundRect(g, 2);
+  g.shadowBlur = 18;
+  g.lineWidth = 5;
+  roundRect(g, 2.5);
   g.stroke();
+  g.stroke();
+  g.shadowBlur = 0;
+  g.globalAlpha = 0.42;
+  g.lineWidth = 2;
+  roundRect(g, 10);
   g.stroke();
   const tileEdge = tex(c);
 
-  // --- wypełnienie ---
+  // --- wypełnienie: kolor mocny u góry i na dole, jak podświetlona od środka tafla ---
   ({ c, g } = canvas(TILE_TEX_W, TILE_TEX_H));
   roundRect(g, 3);
-  lg = g.createLinearGradient(0, TILE_PAD, 0, TILE_TEX_H - TILE_PAD);
-  lg.addColorStop(0, 'rgba(255,255,255,1)');
-  lg.addColorStop(0.45, 'rgba(255,255,255,0.62)');
-  lg.addColorStop(1, 'rgba(255,255,255,0.3)');
+  lg = g.createLinearGradient(0, TILE_PAD, 0, end);
+  lg.addColorStop(0, 'rgba(255,255,255,0.96)');
+  lg.addColorStop(0.28, 'rgba(255,255,255,0.7)');
+  lg.addColorStop(0.62, 'rgba(255,255,255,0.46)');
+  lg.addColorStop(1, 'rgba(255,255,255,0.8)');
   g.fillStyle = lg;
   g.fill();
-  // szklany połysk u góry
   g.save();
   g.clip();
-  g.fillStyle = 'rgba(255,255,255,0.55)';
-  g.fillRect(TILE_PAD + 16, TILE_PAD + 7, TILE_TEX_W - 2 * TILE_PAD - 32, 3);
+  // wypukły połysk w górnej części
+  lg = g.createLinearGradient(0, TILE_PAD, 0, TILE_PAD + 44);
+  lg.addColorStop(0, 'rgba(255,255,255,0.6)');
+  lg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = lg;
+  g.beginPath();
+  g.roundRect(TILE_PAD + 11, TILE_PAD + 9, inner - 22, 34, 16);
+  g.fill();
   g.restore();
   const tileFill = tex(c);
+
+  // --- pastylka ---
+  ({ c, g } = canvas(320, 48));
+  g.shadowColor = '#fff';
+  g.shadowBlur = 14;
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.roundRect(20, 14, 280, 20, 10);
+  g.fill();
+  g.fill();
+  const tileMark = tex(c);
 
   // --- kropka ---
   ({ c, g } = canvas(128, 128));
@@ -133,5 +146,5 @@ export function makeTextures(): Textures {
   g.fillRect(0, 0, 32, 32);
   const spark = tex(c);
 
-  return { tileBody, tileEdge, tileFill, glow, ring, beam, spark };
+  return { tileBody, tileEdge, tileFill, tileMark, glow, ring, beam, spark };
 }

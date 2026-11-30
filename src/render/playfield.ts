@@ -513,7 +513,7 @@ export class Playfield {
     const body = this.slice(this.tex.tileBody);
     const fill = this.slice(this.tex.tileFill);
     const edge = this.slice(this.tex.tileEdge);
-    const mark = new Sprite(Texture.WHITE);
+    const mark = new Sprite(this.tex.tileMark);
     mark.anchor.set(0.5);
     mark.visible = false;
     root.addChild(body, fill, edge, mark);
@@ -535,8 +535,9 @@ export class Playfield {
     v.mark.visible = markY !== undefined;
     if (markY !== undefined) {
       v.mark.position.set(sw / 2, (markY - v.root.position.y) / s);
-      v.mark.width = (w * 0.74) / s;
-      v.mark.height = Math.max(5, this.laneW * 0.05) / s;
+      // tekstura ma margines na poświatę: pastylka to 280×20 z 320×48
+      v.mark.width = (w * 0.68 * (320 / 280)) / s;
+      v.mark.height = (Math.max(6, this.laneW * 0.065) * (48 / 20)) / s;
     }
   }
 
