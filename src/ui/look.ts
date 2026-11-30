@@ -43,7 +43,7 @@ function przesun(nazwa: string, wybrany: HTMLElement | null) {
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
   s.animate(
     [{ transform: `translate(${dx}px, ${dy}px) scale(${przed.width / teraz.width}, ${przed.height / teraz.height})` }, { transform: 'none' }],
-    { duration: 380, easing: 'cubic-bezier(.2, 1.12, .3, 1)' },
+    { duration: 260, easing: 'cubic-bezier(.25, .9, .3, 1)' },
   );
 }
 

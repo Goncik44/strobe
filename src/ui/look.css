@@ -656,3 +656,14 @@ html #select .flist { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px)
   html #select .dpanel .actions .cta { flex: 1 0 100%; order: -1; }
   html #select .dpanel .actions .pill, html #select .dpanel .actions .del { flex: 1 1 0; }
 }
+
+/* ================= wybrana trudność: ostro, bez rozlanej poświaty ================= */
+html #select .diffs .diff > .soczewka, html #select .diffs .diff.demon > .soczewka, html #select .diffs .diff.psycho > .soczewka {
+  inset: 0; border: 1px solid color-mix(in srgb, var(--lc) 90%, #fff); border-radius: 18px;
+  background: color-mix(in srgb, var(--lc) 24%, #101022); box-shadow: none;
+}
+html #select .diffs .diff.demon > .soczewka, html #select .diffs .diff.psycho > .soczewka { background-image: repeating-linear-gradient(135deg, #ffffff12 0 5px, transparent 5px 12px); }
+html #select .diffs .diff.sel b { color: #fff; text-shadow: none; transform: scale(1.18); animation: puchnie-m .22s ease-out backwards; }
+@keyframes puchnie-m { from { transform: scale(1); } to { transform: scale(1.18); } }
+html #select .diffs .diff.sel .dm i, html #select .diffs .diff.sel .dm i.lit { background: color-mix(in srgb, var(--dc) 60%, #fff); box-shadow: none; }
+html #select .diffs { overflow: hidden; }
