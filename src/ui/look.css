@@ -657,13 +657,15 @@ html #select .flist { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px)
   html #select .dpanel .actions .pill, html #select .dpanel .actions .del { flex: 1 1 0; }
 }
 
-/* ================= wybrana trudność: ostro, bez rozlanej poświaty ================= */
+/* ================= trudność: cały efekt zamknięty w pasku ================= */
+/* pasek przycina to, co do niego należy — poświata, paski i ruch nie wylewają się obok ani pod spód */
+html #select .diffs, html #select .dpanel .diffs { overflow: hidden; overflow: clip; padding: 6px; border-radius: 24px; isolation: isolate; }
+/* podświetlenie siedzi w swoim polu z równym marginesem, świeci do środka i delikatnie wokół */
 html #select .diffs .diff > .soczewka, html #select .diffs .diff.demon > .soczewka, html #select .diffs .diff.psycho > .soczewka {
-  inset: 0; border: 1px solid color-mix(in srgb, var(--lc) 90%, #fff); border-radius: 18px;
-  background: color-mix(in srgb, var(--lc) 24%, #101022); box-shadow: none;
+  inset: 0; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--lc) 70%, #fff);
+  box-shadow: inset 0 -22px 30px -14px var(--lc), inset 0 1px 0 #ffffff45, 0 0 16px -4px var(--lc);
 }
-html #select .diffs .diff.demon > .soczewka, html #select .diffs .diff.psycho > .soczewka { background-image: repeating-linear-gradient(135deg, #ffffff12 0 5px, transparent 5px 12px); }
-html #select .diffs .diff.sel b { color: #fff; text-shadow: none; transform: scale(1.18); animation: puchnie-m .22s ease-out backwards; }
-@keyframes puchnie-m { from { transform: scale(1); } to { transform: scale(1.18); } }
-html #select .diffs .diff.sel .dm i, html #select .diffs .diff.sel .dm i.lit { background: color-mix(in srgb, var(--dc) 60%, #fff); box-shadow: none; }
-html #select .diffs { overflow: hidden; }
+/* powiększona liczba i skaczące słupki mieszczą się w polu */
+html #select .diffs .diff.sel b { transform: scale(1.26); animation-name: puchnie-pasek; }
+@keyframes puchnie-pasek { from { transform: scale(1); } to { transform: scale(1.26); } }
+html #select .diffs .diff .dm { padding: 0 8px 8px; box-sizing: border-box; overflow: hidden; }
