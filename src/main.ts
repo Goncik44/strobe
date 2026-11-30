@@ -6,6 +6,8 @@ import type { Spot } from './game/circles';
 import { detectOnsets, onBeat, type Onset } from './analysis/onsets';
 import { L, lang, LOCALE } from './i18n';
 import './ui/style.css';
+import './ui/look.css'; // po style.css: nadpisuje go
+import './ui/look';
 import { audio } from './audio/engine';
 import { DIFFICULTIES, MAX_SONG_SECONDS, MIN_SONG_SECONDS, TITLE, WINDOWS, type Difficulty } from './config';
 import { input } from './core/input';

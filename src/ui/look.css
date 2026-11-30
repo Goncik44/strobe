@@ -1,4 +1,4 @@
-/* E: oryginał + mgła. Kafelki i plansza w grze są nietknięte.
+/* Wygląd 2.0: oryginał + mgła. Kafelki i plansza w grze są nietknięte.
    Zasady spójności: jeden kolor (utworu) w całej grze, jeden ruch (--gladko) wszędzie, żadnych pudełek. */
 @property --mgla { syntax: '<color>'; inherits: true; initial-value: #7c6bff; }
 @property --poziom { syntax: '<color>'; inherits: true; initial-value: #4cc9ff; }

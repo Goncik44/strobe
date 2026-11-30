@@ -914,7 +914,6 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
         ),
         group(L('Look', 'Wygląd'),
           row(L('Fullscreen', 'Pełny ekran'), L('Esc leaves it', 'Esc z niego wychodzi'), button(L('TOGGLE', 'PRZEŁĄCZ'), cb.fullscreen)),
-          row(L('Side graphs', 'Wykresy po bokach'), L('Timing and clicks next to the board (computer)', 'Timing i kliknięcia obok planszy (komputer)'), toggle(() => settings.sidePanels, (v) => (settings.sidePanels = v))),
           row(L('Combo effects', 'Efekty combo'), L('Floating points, streaks and multiplier flashes', 'Pływające punkty, serie i błyski mnożnika'), toggle(() => settings.extraFx, (v) => (settings.extraFx = v))),
           row(L('Background dim', 'Ściemnienie tła'), '', slider(() => settings.bgDim, (v) => (settings.bgDim = v), 0, 0.8, 0.01, (v) => `${Math.round(v * 100)}%`)),
           row(L('Lane opacity', 'Przezroczystość torów'), '', slider(() => settings.laneOpacity, (v) => (settings.laneOpacity = v), 0.1, 1, 0.01, (v) => `${Math.round(v * 100)}%`)),
