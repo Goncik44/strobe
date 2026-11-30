@@ -1,4 +1,5 @@
 import { leave } from './motion';
+import { canFullscreen, desktop, type ScreenState } from '../core/shell';
 import { startDemo } from './demo';
 import { L, LOCALE, type Lang } from '../i18n';
 import { DIFFICULTIES, MAX_SONG_SECONDS, TITLE } from '../config';
@@ -89,7 +90,6 @@ export interface MenuCbs { play(): void; settings(): void; editor(): void; fulls
 export function buildMenu(parent: H, cb: MenuCbs) {
   const s = new Screen('menu', parent);
   const icon = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${d}"/></svg>`;
-  const canFull = 'requestFullscreen' in document.documentElement;
   s.el.innerHTML = `
     <div class="mtop"><span class="label">${TITLE} / beta v4.4</span></div>
     <div class="mcol">
@@ -100,7 +100,8 @@ export function buildMenu(parent: H, cb: MenuCbs) {
       <nav class="mdeck">
         <button class="mbtn play" data-a="play"><b>${L('PLAY', 'GRAJ')}</b>${icon('M8 5l11 7-11 7z')}</button>
         <button class="mbtn" data-a="settings">${icon('M4 7h10M18 7h2M4 17h4M12 17h8M16 4.5v5M10 14.5v5')}<b>${L('SETTINGS', 'USTAWIENIA')}</b></button>
-        ${canFull ? `<button class="mbtn" data-a="full">${icon('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}<b class="full-off">${L('FULLSCREEN', 'PEŁNY EKRAN')}</b><b class="full-on">${L('WINDOW', 'W OKNIE')}</b></button>` : ''}
+        ${desktop ? `<button class="mbtn" data-a="quit">${icon('M12 3v9M6.5 6.5a8 8 0 1011 0')}<b>${L('EXIT', 'WYJŚCIE')}</b></button>` : ''}
+        ${canFullscreen ? `<button class="mbtn" data-a="full">${icon('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}<b class="full-off">${L('FULLSCREEN', 'PEŁNY EKRAN')}</b><b class="full-on">${L('WINDOW', 'W OKNIE')}</b></button>` : ''}
       </nav>
       <button type="button" class="aboutlink" id="about">${L('about', 'o projekcie')}</button>
     </div>
@@ -115,6 +116,7 @@ export function buildMenu(parent: H, cb: MenuCbs) {
     if (a === 'play') cb.play();
     else if (a === 'settings') cb.settings();
     else if (a === 'full') cb.fullscreen();
+    else if (a === 'quit') desktop?.quit();
   };
   btns.forEach((b, i) => {
     b.addEventListener('pointerenter', () => { sel = i; mark(); audio.ready && audio.sfx.hover(); });
@@ -763,6 +765,23 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
     });
   };
 
+  /** Tylko aplikacja na PC: pełny ekran albo okno w wybranej rozdzielczości. */
+  let redrawScreen = (_: ScreenState) => {};
+  const screenGroup = () => {
+    const g = group(L('Screen', 'Ekran'));
+    redrawScreen = (st) => {
+      g.querySelectorAll('.row').forEach((r) => r.remove());
+      const apply = (patch: { fullscreen?: boolean; size?: string }) => void desktop!.set(patch).then(redrawScreen);
+      const mode = row(L('Display mode', 'Tryb wyświetlania'), 'F11', seg<'full' | 'window'>([['full', L('FULLSCREEN', 'PEŁNY EKRAN')], ['window', L('WINDOW', 'W OKNIE')]], () => (st.fullscreen ? 'full' : 'window'), (v) => apply({ fullscreen: v === 'full' })));
+      const size = row(L('Resolution', 'Rozdzielczość'), st.fullscreen ? L('Picking one switches to a window; fullscreen uses the monitor’s own', 'Wybór przełącza w okno; pełny ekran ma rozdzielczość monitora') : L('Window size', 'Rozmiar okna'), seg<string>(st.sizes.map((v) => [v, v.replace('x', '×')]), () => (st.fullscreen ? '' : st.size), (v) => apply({ size: v, fullscreen: false })));
+      size.classList.add('wide');
+      g.append(mode, size);
+    };
+    void desktop!.get().then(redrawScreen);
+    return g;
+  };
+  desktop?.onChange((st) => redrawScreen(st)); // F11
+
   function render() {
     // bez klawiatury (telefon) zakładka sterowania nie ma czego pokazać
     if (tab === 0 && !hasKeyboard()) tab = 1;
@@ -904,6 +923,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
         resetBtn(['volMaster', 'volMusic', 'volSfx', 'volHit', 'hitsound', 'hitType', 'uiSound', 'vibrate']),
       );
     } else {
+      if (desktop) pane.append(screenGroup());
       pane.append(
         group(L('Performance', 'Wydajność'),
           row(L('Quality', 'Jakość'), L('Bloom, resolution, particles', 'Bloom, rozdzielczość, cząsteczki'), seg<Quality>([['low', L('LOW', 'NISKA')], ['medium', L('MEDIUM', 'ŚREDNIA')], ['high', L('HIGH', 'WYSOKA')], ['ultra', 'ULTRA']], () => settings.quality, (v) => (settings.quality = v))),
@@ -913,7 +933,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
           row(L('Check device', 'Sprawdź urządzenie'), L('About 20 s: smoothness, sound, screen', 'Ok. 20 s: płynność, dźwięk, ekran'), button(L('RUN', 'URUCHOM'), cb.diagnose)),
         ),
         group(L('Look', 'Wygląd'),
-          row(L('Fullscreen', 'Pełny ekran'), L('Esc leaves it', 'Esc z niego wychodzi'), button(L('TOGGLE', 'PRZEŁĄCZ'), cb.fullscreen)),
+          ...(canFullscreen ? [row(L('Fullscreen', 'Pełny ekran'), L('Esc leaves it', 'Esc z niego wychodzi'), button(L('TOGGLE', 'PRZEŁĄCZ'), cb.fullscreen))] : []),
           row(L('Combo effects', 'Efekty combo'), L('Floating points, streaks and multiplier flashes', 'Pływające punkty, serie i błyski mnożnika'), toggle(() => settings.extraFx, (v) => (settings.extraFx = v))),
           row(L('Background dim', 'Ściemnienie tła'), '', slider(() => settings.bgDim, (v) => (settings.bgDim = v), 0, 0.8, 0.01, (v) => `${Math.round(v * 100)}%`)),
           row(L('Lane opacity', 'Przezroczystość torów'), '', slider(() => settings.laneOpacity, (v) => (settings.laneOpacity = v), 0.1, 1, 0.01, (v) => `${Math.round(v * 100)}%`)),
@@ -966,7 +986,7 @@ export function buildPause(parent: H, cb: { resume(): void; retry(): void; fulls
   s.el.innerHTML = `<div class="pausebox"><h2 class="h1">${L('PAUSED', 'PAUZA')}</h2>
     <div class="pinfo"><b class="pt"></b><span class="label ps"></span><div class="pbar"><i></i></div></div>
     <button class="navbtn" data-a="r">${L('RESUME', 'WZNÓW')}</button><button class="navbtn" data-a="t">${L('RESTART', 'OD NOWA')}</button><button class="navbtn" data-a="q">${L('QUIT', 'WYJDŹ')}</button></div>
-    ${'requestFullscreen' in document.documentElement ? '<button class="pfull" data-a="f"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path/></svg><span></span></button>' : ''}`;
+    ${canFullscreen ? '<button class="pfull" data-a="f"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path/></svg><span></span></button>' : ''}`;
   s.el.querySelectorAll<H>('.navbtn, .pfull').forEach((b) => b.addEventListener('click', () => {
     audio.sfx.click();
     ({ r: cb.resume, t: cb.retry, f: cb.fullscreen, q: cb.quit })[b.dataset.a as 'r'|'t'|'f'|'q']();

@@ -41,7 +41,7 @@
 | **Komputer** | klawisze `D` `F` `J` `K` (można zmienić), `Esc` to pauza |
 | **Android** | zainstaluj APK (trzeba zezwolić na instalację z przeglądarki) |
 | **iPhone** | otwórz [stronę](https://strobe-game.pages.dev) w Safari → Udostępnij → Do ekranu początkowego |
-| **Windows** | pobierz plik z linków wyżej; przy ostrzeżeniu SmartScreen: Więcej informacji → Uruchom mimo to |
+| **Windows** | pełny ekran lub okno (Ustawienia → Grafika → Ekran, `F11`); pobierz plik z linków wyżej; przy ostrzeżeniu SmartScreen: Więcej informacji → Uruchom mimo to |
 
 Aplikacje przy starcie same biorą najnowszą wersję gry. Bez internetu działa kopia wbudowana.
 

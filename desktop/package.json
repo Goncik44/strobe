@@ -9,7 +9,7 @@
   "devDependencies": { "electron": "^38.0.0", "electron-builder": "^26.0.0" },
   "build": {
     "appId": "dev.strobe.game",
-    "files": ["main.js", "web/**"],
+    "files": ["main.js", "preload.js", "screen.js", "web/**"],
     "win": { "target": ["portable", "nsis"], "icon": "icon.png" },
     "portable": { "artifactName": "STROBE-portable.exe" },
     "nsis": { "artifactName": "STROBE-instalator.exe" }

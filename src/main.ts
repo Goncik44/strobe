@@ -11,6 +11,7 @@ import { audio } from './audio/engine';
 import { DIFFICULTIES, MAX_SONG_SECONDS, MIN_SONG_SECONDS, TITLE, WINDOWS, type Difficulty } from './config';
 import { input } from './core/input';
 import { fitIosScreen } from './core/viewport';
+import { canFullscreen } from './core/shell';
 import { activeMods, changesPlay, GAME_MODES, getRecord, recordId, offsetWasReset, onSettings, prettyKey, saveSettings, settings, submitRecord, type GameMode, type Mods } from './core/settings';
 import { clamp, damp, updateTweens, smoothClock } from './core/tween';
 import { describe, runDiagnostics } from './diag';
@@ -123,6 +124,7 @@ function initCursor() {
 
 /** Pełny ekran tylko na życzenie (przycisk w rogu albo ustawienia). Esc wychodzi z niego po cichu. */
 export function toggleFullscreen() {
+  if (!canFullscreen) return;
   if (document.fullscreenElement) void document.exitFullscreen();
   else document.documentElement.requestFullscreen?.().then(lockPortrait, () => {});
 }
@@ -922,7 +924,7 @@ async function boot() {
   }
 
   // Pełny ekran w menu to kafel (ui.ts); na liście i w ustawieniach siedzi w nagłówku — niczego nie zasłania (okna dialogowe są nad nim).
-  if ('requestFullscreen' in document.documentElement) {
+  if (canFullscreen) {
     for (const head of document.querySelectorAll('#select .panel-head, #settings .panel-head')) {
       const fsBtn = h('button', 'back fsbtn', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' + `<span>${L('FULLSCREEN', 'PEŁNY EKRAN')}</span>`);
       fsBtn.setAttribute('aria-label', L('Fullscreen', 'Pełny ekran'));
