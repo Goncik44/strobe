@@ -149,6 +149,31 @@ export class Stage {
     return this.app.canvas;
   }
 
+  private loop = 0;
+  private vsync = true;
+  /**
+   * Włączony: klatki w tempie ekranu (requestAnimationFrame). Wyłączony: tyle, ile sprzęt zdąży.
+   * Przeglądarka i tak pokazuje obraz w tempie ekranu — wyłączenie daje tylko świeższą klatkę i większy pobór prądu.
+   */
+  setVsync(on: boolean) {
+    if (on === this.vsync) return;
+    this.vsync = on;
+    const id = ++this.loop; // poprzednia pętla kończy się sama
+    const ticker = this.app.ticker;
+    if (on) return ticker.start();
+    ticker.stop();
+    const channel = new MessageChannel();
+    const next = () => channel.port2.postMessage(0);
+    channel.port1.onmessage = () => {
+      if (id !== this.loop) return channel.port1.close();
+      if (document.hidden) return void setTimeout(next, 250); // w tle nie mielimy
+      const now = performance.now();
+      if (now - ticker.lastTime >= 1) ticker.update(now); // nie częściej niż co 1 ms
+      next();
+    };
+    next();
+  }
+
   /** faktycznie używana jakość (może być niższa niż wybrana, gdy auto) */
   quality: Quality = 'high';
   private slowTime = 0;

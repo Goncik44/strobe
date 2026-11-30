@@ -73,6 +73,8 @@ export interface Settings {
   hitType: HitSound;
   /** dźwięk klikania w menu */
   uiSound: UiSound;
+  /** wyłączony: gra rysuje tyle klatek, ile zdąży, a nie w tempie ekranu */
+  vsync: boolean;
   volHit: number;
   scrollSpeed: number; // 1..12
   downscroll: boolean;
@@ -116,6 +118,7 @@ export const defaultSettings: Settings = {
   hitsound: true,
   hitType: 'klik',
   uiSound: 'miekki',
+  vsync: true,
   volHit: 1,
   scrollSpeed: 7,
   downscroll: true,

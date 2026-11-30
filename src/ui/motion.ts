@@ -94,26 +94,22 @@ function textBox(el: Element) {
   return range.getBoundingClientRect();
 }
 
-/** Rozchodzący się pierścień uderzeniowy. */
-function shockwave(x: number, y: number, size: number, delay = 0) {
-  const el = spawn(`left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 40px var(--acc),inset 0 0 40px var(--acc2);opacity:0`);
-  el.animate([{ transform: 'scale(.08)', opacity: 0.9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 850, delay, easing: 'cubic-bezier(.1,.7,.2,1)' });
-}
-
 const GLIDE = 'cubic-bezier(.76,0,.18,1)';
-/** przysiad przed skokiem, lot napisu */
-const CHARGE = 240;
-const FLY = 950;
+/** chwila „trafienia” kafelków przed ruchem */
+const CHARGE = 300;
+const FLY = 1000;
+/** odstęp między torami */
+const STEP = 80;
 
 /**
- * Z ładowania do menu: kafelki i napis rozbłyskują, cztery tory rozjeżdżają się na przemian w górę i w dół,
- * a napis leci na swoje miejsce ze świetlnymi smugami. `show` odsłania menu (elementy: klasa `intro`, style.css).
+ * Z ładowania do menu jednym pomysłem: cztery tory trafiają po kolei i tak samo, jeden po drugim, jadą w górę
+ * ze swoimi kafelkami; napis płynie na swoje miejsce, a menu wjeżdża w tym samym kierunku (klasa `intro`).
  */
 export function flyToMenu(gate: HTMLElement, show: () => void) {
   const menu = document.querySelector<HTMLElement>('#menu')!;
   const from = gate.querySelector<HTMLElement>('.logo')!;
   const to = menu.querySelector<HTMLElement>('.logo')!;
-  const drop = gate.querySelector<HTMLElement>('.gdrop')!;
+  const lanes = [...gate.querySelectorAll<HTMLElement>('.gcols i')];
   // cel mierzymy tam, gdzie menu stanie po swoim wejściu (klasa `flown` wyłącza własny ruch logo)
   to.classList.add('flown');
   menu.style.transition = 'none';
@@ -126,48 +122,26 @@ export function flyToMenu(gate: HTMLElement, show: () => void) {
   to.style.opacity = '0';
   gate.style.pointerEvents = 'none';
 
-  const flash = { duration: CHARGE + 260, easing: 'ease-out' };
-  from.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.5) drop-shadow(0 0 40px var(--acc))', offset: 0.5 }, { filter: 'brightness(1)' }], flash);
-  drop.querySelectorAll('b').forEach((b, i) => b.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(3)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: CHARGE, delay: i * 25 }));
+  lanes.forEach((lane, i) => setTimeout(() => lane.classList.add('hit'), i * (STEP / 2)));
 
   setTimeout(() => {
     menu.classList.add('intro');
     show();
-    const ring = drop.getBoundingClientRect();
-    shockwave(ring.left + ring.width / 2, ring.bottom - 14, Math.max(innerWidth, innerHeight) * 1.5);
-    shockwave(ring.left + ring.width / 2, ring.bottom - 14, Math.max(innerWidth, innerHeight) * 0.8, 110);
-    gate.querySelectorAll('.gcols i').forEach((c, i) =>
-      c.animate([{ transform: 'none' }, { transform: `translateY(${i % 2 ? 102 : -102}%)` }], { duration: 900, delay: i * 70, easing: GLIDE, fill: 'forwards' }),
-    );
-    for (const el of [drop, gate.querySelector<HTMLElement>('.label')!]) {
-      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
-    }
+    lanes.forEach((lane, i) => lane.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: FLY - STEP, delay: i * STEP, easing: GLIDE, fill: 'forwards' }));
+    gate.querySelector('.label')!.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-26px)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
     from.style.transformOrigin = `${start.left - own.left}px ${start.top - own.top}px`;
-    const path = [{ transform: 'none' }, { transform: `translate(${end.left - start.left}px, ${end.top - start.top}px) scale(${end.height / start.height})` }];
-    // dwie spóźnione kopie napisu = smuga
-    for (const [delay, opacity] of [[70, 0.4], [140, 0.2]]) {
-      const ghost = from.cloneNode(true) as HTMLElement;
-      ghost.style.cssText = `position:fixed;left:${own.left}px;top:${own.top}px;width:${own.width}px;margin:0;animation:none;pointer-events:none;transform-origin:${from.style.transformOrigin};opacity:0`;
-      gate.querySelector('.gmid')!.appendChild(ghost);
-      ghost.animate(path, { duration: FLY, delay, easing: GLIDE, fill: 'both' });
-      ghost.animate([{ opacity }, { opacity, offset: 0.55 }, { opacity: 0 }], { duration: FLY, delay, fill: 'forwards' });
-    }
-    from.style.position = 'relative';
-    from.style.zIndex = '1';
-    from.animate(path, { duration: FLY, easing: GLIDE, fill: 'forwards' });
+    from.animate([{ transform: 'none' }, { transform: `translate(${end.left - start.left}px, ${end.top - start.top}px) scale(${end.height / start.height})` }], { duration: FLY, easing: GLIDE, fill: 'forwards' });
 
     // timery, nie zdarzenia animacji: w ukrytej karcie animacje stoją
     setTimeout(() => {
-      to.style.transition = 'opacity .3s ease';
+      to.style.transition = 'opacity .35s ease';
       to.style.opacity = '';
-      to.animate([{ scale: '1.06' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.35,1)' });
-      from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
-      burst(end.left + end.width / 2, end.top + end.height / 2, 28, end.width * 0.6);
+      from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
     }, FLY);
     setTimeout(() => {
       gate.remove();
       to.style.transition = '';
-    }, FLY + 340);
+    }, FLY + 4 * STEP + 100);
     setTimeout(() => menu.classList.remove('intro'), 2600);
   }, CHARGE);
 }

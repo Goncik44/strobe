@@ -140,11 +140,11 @@ async function boot() {
   // ekran ładowania: logo i pasek; do menu przechodzi sam, bez klikania
   const gate = h('div');
   gate.id = 'gate';
-  gate.innerHTML = `<div class="gcols"><i></i><i></i><i></i><i></i></div><div class="gmid"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="gdrop" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div class="label" role="status">${L('loading', 'ładowanie')}</div></div>`;
+  gate.innerHTML = `<div class="gcols" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="gmid"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="label" role="status">${L('loading', 'ładowanie')}</div></div>`;
   document.body.appendChild(gate);
   document.getElementById('loading')?.classList.add('gone');
   // postęp = kolejne kafelki spadające na linię (po jednym na etap)
-  const tiles = [...gate.querySelectorAll<HTMLElement>('.gdrop b')];
+  const tiles = [...gate.querySelectorAll<HTMLElement>('.gcols b')];
   let landed = 0;
   const progress = (v: number) => {
     const want = [0.25, 0.55, 0.85, 1].filter((at) => v >= at).length;
@@ -155,6 +155,7 @@ async function boot() {
   };
   progress(0.25);
   await stage.init(document.getElementById('stage')!);
+  stage.setVsync(settings.vsync);
   progress(0.55);
   const ui = document.getElementById('ui')!;
   const hudHost = document.getElementById('hud')!;
@@ -403,6 +404,7 @@ async function boot() {
     changed: () => {
       // przebudowa filtrów tylko przy zmianie jakości, nie przy każdym ruchu suwaka
       if (settings.quality !== chosenQuality) stage.applyQuality((chosenQuality = settings.quality));
+      stage.setVsync(settings.vsync);
       if (!settings.flash) stage.fx.flash = 0;
       stage.playfield.applyScroll();
       stage.playfield.layout(stage.w, stage.h);
@@ -421,7 +423,7 @@ async function boot() {
     },
   });
   // w powtórce „od nowa” zaczyna powtórkę, a „wyjdź” wraca do wyniku
-  const pause = buildPause(ui, { resume: () => resume(), retry: () => retry(), quit: () => (replaying ? backToResults() : quitToSelect()) });
+  const pause = buildPause(ui, { resume: () => resume(), retry: () => retry(), fullscreen: toggleFullscreen, quit: () => (replaying ? backToResults() : quitToSelect()) });
   const results = buildResults(ui, {
     retry: () => { replaying = false; retry(); },
     replay: () => { replaying = true; retry(); },

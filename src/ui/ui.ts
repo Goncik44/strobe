@@ -909,6 +909,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
         group(L('Performance', 'Wydajność'),
           row(L('Quality', 'Jakość'), L('Bloom, resolution, particles', 'Bloom, rozdzielczość, cząsteczki'), seg<Quality>([['low', L('LOW', 'NISKA')], ['medium', L('MEDIUM', 'ŚREDNIA')], ['high', L('HIGH', 'WYSOKA')], ['ultra', 'ULTRA']], () => settings.quality, (v) => (settings.quality = v))),
           row(L('Auto quality', 'Auto jakość'), L('Lowers effects when frames drop', 'Obniża efekty, gdy gra zaczyna tracić klatki'), toggle(() => settings.autoQuality, (v) => (settings.autoQuality = v))),
+          row('V-Sync', L('Off: draws more frames than the screen shows, uses more power', 'Wyłączony: rysuje więcej klatek, niż pokazuje ekran, zużywa więcej prądu'), toggle(() => settings.vsync, (v) => (settings.vsync = v))),
           row(L('FPS counter', 'Licznik FPS'), '', toggle(() => settings.showFps, (v) => (settings.showFps = v))),
           row(L('Check device', 'Sprawdź urządzenie'), L('About 20 s: smoothness, sound, screen', 'Ok. 20 s: płynność, dźwięk, ekran'), button(L('RUN', 'URUCHOM'), cb.diagnose)),
         ),
@@ -923,7 +924,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
           row(L('Screen shake', 'Drżenie ekranu'), L('Turn off if uncomfortable', 'Wyłącz przy dyskomforcie'), toggle(() => settings.shake, (v) => (settings.shake = v))),
           row(L('Flashes and strobe', 'Błyski i stroboskop'), L('Turn off if light sensitive', 'Wyłącz przy światłowrażliwości'), toggle(() => settings.flash, (v) => (settings.flash = v))),
         ),
-        resetBtn(['autoQuality', 'quality', 'bgDim', 'laneOpacity', 'shake', 'flash', 'showFps', 'extraFx', 'sidePanels']),
+        resetBtn(['vsync', 'autoQuality', 'quality', 'bgDim', 'laneOpacity', 'shake', 'flash', 'showFps', 'extraFx', 'sidePanels']),
       );
     } else {
       pane.appendChild(modPanel(cb.changed));
@@ -964,15 +965,20 @@ export function buildHud(parent: H) {
 }
 export type Hud = ReturnType<typeof buildHud>;
 
-export function buildPause(parent: H, cb: { resume(): void; retry(): void; quit(): void }) {
+export function buildPause(parent: H, cb: { resume(): void; retry(): void; fullscreen(): void; quit(): void }) {
   const s = new Screen('pause', parent);
   s.el.innerHTML = `<div class="pausebox"><h2 class="h1">${L('PAUSED', 'PAUZA')}</h2>
     <div class="pinfo"><b class="pt"></b><span class="label ps"></span><div class="pbar"><i></i></div></div>
-    <button class="navbtn" data-a="r">${L('RESUME', 'WZNÓW')}</button><button class="navbtn" data-a="t">${L('RESTART', 'OD NOWA')}</button><button class="navbtn" data-a="q">${L('QUIT', 'WYJDŹ')}</button></div>`;
+    <button class="navbtn" data-a="r">${L('RESUME', 'WZNÓW')}</button><button class="navbtn" data-a="t">${L('RESTART', 'OD NOWA')}</button>${'requestFullscreen' in document.documentElement ? '<button class="navbtn" data-a="f"></button>' : ''}<button class="navbtn" data-a="q">${L('QUIT', 'WYJDŹ')}</button></div>`;
   s.el.querySelectorAll<H>('.navbtn').forEach((b) => b.addEventListener('click', () => {
     audio.sfx.click();
-    ({ r: cb.resume, t: cb.retry, q: cb.quit })[b.dataset.a as 'r'|'t'|'q']();
+    ({ r: cb.resume, t: cb.retry, f: cb.fullscreen, q: cb.quit })[b.dataset.a as 'r'|'t'|'f'|'q']();
   }));
+  // wyjście z pełnego ekranu (np. przypadkowy Esc) pauzuje grę — stąd da się wrócić jednym kliknięciem
+  const full = s.el.querySelector<H>('[data-a="f"]');
+  const fullLabel = () => full && (full.textContent = document.fullscreenElement ? L('WINDOW', 'W OKNIE') : L('FULLSCREEN', 'PEŁNY EKRAN'));
+  document.addEventListener('fullscreenchange', fullLabel);
+  fullLabel();
   hoverSfx(s.el);
   return Object.assign(s, {
     info(title: string, sub: string, progress: number) {
