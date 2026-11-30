@@ -534,11 +534,12 @@ html #hud .hud.circles .reward { top: 15%; scale: .6; }
 }
 @media (max-width: 900px) and (max-height: 720px) { html #hud .judge { top: 58%; } html #hud .early { top: calc(58% + 30px); } }
 
-/* ================= menu na telefonie: logo i przyciski to jedna wyśrodkowana grupa ================= */
+/* ================= menu na telefonie: logo wyżej, przyciski pod kciukiem ================= */
 @media (max-width: 700px), (max-aspect-ratio: 3/4) {
-  /* wcześniej logo pływało w połowie, a przyciski leżały przy samym dole — między nimi dziura na 1/4 ekranu */
-  html #menu .mcol { justify-content: center; padding-top: 4vh; }
-  html #menu .mhead { margin: 0; }
-  html #menu .mdeck { width: min(100%, 440px); margin: clamp(36px, 8vh, 72px) auto 0; }
-  html #menu .aboutlink { margin-top: clamp(14px, 3vh, 28px); }
+  /* ani przyklejone do dołu (za duża dziura), ani na środku (za daleko dla kciuka):
+     przyciski w dolnej części ekranu z wyraźnym marginesem od krawędzi */
+  html #menu .mcol { justify-content: flex-end; padding-top: 0; padding-bottom: 9vh; }
+  html #menu .mhead { margin: auto 0; }
+  html #menu .mdeck { width: min(100%, 440px); margin: 0 auto; }
+  html #menu .aboutlink { margin-top: clamp(12px, 2vh, 20px); }
 }
