@@ -1481,3 +1481,31 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
   .rp-judges { margin: 10px 0; gap: 5px; }
 }
 @media (max-width: 1100px) { .rp-card { display: none; } }
+
+/* ---------- szukanie i dodawanie utworu ---------- */
+.yt.working::after { display: none; }
+.ytst.imp { flex-basis: 100%; margin-top: 10px; padding: 14px 18px; border-radius: 22px; background: rgba(14, 15, 30, .92); box-shadow: inset 0 1px 0 #ffffff17, 0 16px 40px -22px #000; letter-spacing: .02em; text-transform: none; color: #f2f2f8; animation: imp-in .35s var(--ease); }
+.ytst.imp::after { display: none; }
+@keyframes imp-in { from { opacity: 0; translate: 0 -8px; } }
+.imp-row { display: flex; align-items: center; gap: 12px; }
+.imp-msg { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.imp-pct { font-family: var(--display); font-size: 28px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.imp-eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; flex: none; }
+.imp-eq i { width: 4px; height: 100%; border-radius: 99px; background: var(--acc2); transform-origin: bottom; animation: imp-eq .7s ease-in-out infinite alternate; }
+.imp-eq i:nth-child(2) { animation-delay: -.45s; } .imp-eq i:nth-child(3) { animation-delay: -.2s; } .imp-eq i:nth-child(4) { animation-delay: -.6s; } .imp-eq i:nth-child(5) { animation-delay: -.33s; }
+@keyframes imp-eq { from { transform: scaleY(.2); } }
+.imp-bar { position: relative; height: 10px; margin-top: 12px; border-radius: 99px; background: #ffffff14; overflow: hidden; }
+.imp-bar u { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+/* smuga biegnie także wtedy, gdy analiza zajmuje procesor */
+.imp-bar::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 36%; background: linear-gradient(90deg, transparent, #ffffff73, transparent); animation: imp-run 1.2s linear infinite; }
+@keyframes imp-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.imp-steps { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: #8f90a6; }
+.imp-steps li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; opacity: .45; }
+.imp-steps li.on { color: #fff; } .imp-steps li.on::before { opacity: 1; background: var(--acc2); box-shadow: 0 0 10px var(--acc2); }
+.imp-steps li.past { color: var(--acc2); } .imp-steps li.past::before { opacity: 1; }
+.ytst.imp.wait .imp-steps { display: none; }
+.ytst.imp.wait .imp-bar { height: 5px; }
+.ytst.imp.done .imp-eq i, .ytst.imp.done .imp-bar::after { animation: none; }
+.ytst.imp.done .imp-bar::after { display: none; }
+.ytst.imp.done .imp-steps li { color: var(--acc2); }
+@media (prefers-reduced-motion: reduce) { .imp-eq i, .imp-bar::after { animation: none; } }

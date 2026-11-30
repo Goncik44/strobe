@@ -170,10 +170,29 @@ export type ImportStatus = (msg: string, done?: number) => void;
 
 function importStatus(el: H): ImportStatus {
   return (msg, done) => {
-    el.textContent = msg;
-    el.classList.toggle('prog', done !== undefined);
+    // trwa praca: jest postęp albo komunikat kończy się „…” / procentami; reszta to zwykły tekst (np. błąd)
+    const busy = done !== undefined || /(…|%|MB)$/.test(msg);
+    if (!busy) {
+      el.classList.remove('imp', 'wait', 'done');
+      el.textContent = msg;
+      return;
+    }
+    if (!el.querySelector('.imp-msg')) {
+      el.innerHTML = `<div class="imp-row"><span class="imp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="imp-msg" role="status"></span><b class="imp-pct"></b></div>
+        <div class="imp-bar"><u></u></div>
+        <ol class="imp-steps"><li>${L('Downloading', 'Pobieranie')}</li><li>${L('Beatmap', 'Beatmapa')}</li><li>${L('Done', 'Gotowe')}</li></ol>`;
+    }
+    el.classList.add('imp');
+    el.classList.toggle('wait', done === undefined);
     el.classList.toggle('done', done === 1);
-    if (done !== undefined) el.style.setProperty('--p', String(done));
+    el.querySelector('.imp-msg')!.textContent = msg;
+    el.querySelector('.imp-pct')!.textContent = done === undefined ? '' : `${Math.round(done * 100)}%`;
+    el.querySelector<H>('.imp-bar u')!.style.transform = done === undefined ? '' : `scaleX(${done})`;
+    const step = done === undefined ? -1 : done >= 1 ? 2 : done >= 0.7 ? 1 : 0;
+    el.querySelectorAll('.imp-steps li').forEach((li, i) => {
+      li.classList.toggle('on', i === step);
+      li.classList.toggle('past', i < step);
+    });
   };
 }
 

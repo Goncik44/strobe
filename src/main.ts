@@ -230,6 +230,7 @@ async function boot() {
             n === 1
               ? L('Checking the song…', 'Sprawdzam utwór…')
               : L(`YouTube refused, retrying (${n}/${attempts})…`, `YouTube odrzucił — próbuję jeszcze raz (${n}/${attempts})…`),
+            0.06,
           );
           try {
             info = await infoYt(url);
@@ -255,7 +256,7 @@ async function boot() {
         for (const source of sources) {
           for (let n = 1; n <= 3 && !decoded; n++) {
             try {
-              status(L('Downloading audio…', 'Pobieram audio…'));
+              status(L('Downloading audio…', 'Pobieram audio…'), 0.12);
               const { bytes, mime } = await downloadAudio(
                 source.url,
                 (got, total) => {
@@ -263,12 +264,14 @@ async function boot() {
                     total
                       ? `${L('Downloading audio…', 'Pobieram audio…')} ${Math.min(100, Math.round((got / total) * 100))}%`
                       : `${L('Downloading audio…', 'Pobieram audio…')} ${(got / 1048576).toFixed(1)} MB`,
+                    // bez rozmiaru zgadujemy z typowych ~5 MB, żeby pasek pokazywał „mniej więcej”
+                    0.12 + 0.55 * Math.min(1, got / (total || 5 * 1048576)),
                   );
                 },
                 source.headers,
               );
               if (bytes.byteLength > 30 * 1024 * 1024) throw new Error(L('The audio is too large (over 30 MB).', 'Audio jest za duże (ponad 30 MB).'));
-              status(L('Decoding audio…', 'Dekoduję audio…'));
+              status(L('Decoding audio…', 'Dekoduję audio…'), 0.72);
               // decodeAudioData odłącza ArrayBuffer, więc Blob tworzymy PRZED dekodowaniem
               const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime });
               decoded = { buf: await audio.decode(bytes.buffer as ArrayBuffer), blob, mime };
@@ -288,7 +291,7 @@ async function boot() {
         // YouTube mógł odmówić — wtedy meta pochodzi z noTube (bez długości: użycia poprawna z pliku)
         if (buf.duration > MAX_SONG_SECONDS) throw new Error(L('The song is longer than 6 minutes.', 'Utwór jest dłuższy niż 6 minut.'));
         if (buf.duration < MIN_SONG_SECONDS) throw new Error(L('The song is too short (under 15 seconds).', 'Utwór jest za krótki (mniej niż 15 sekund).'));
-        status(L('Building the notes…', 'Układam nuty…'));
+        status(L('Building the notes…', 'Układam nuty…'), 0.86);
         await new Promise((res) => setTimeout(res, 30));
         const audioName = mime.includes('webm') ? 'audio.webm' : 'audio.m4a';
         const res = analyze(buf, { title: info.title, artist: info.artist, audio: audioName, category });
@@ -303,7 +306,7 @@ async function boot() {
         });
         forgetBuffer(id);
         select.addSong(meta);
-        status(`${L('Added', 'Dodano')}: ${meta.title} (${Math.round(meta.bpm)} BPM, ${res.chart.notes.length} ${L('notes', 'nut')})`);
+        status(`${L('Added', 'Dodano')}: ${meta.title} (${Math.round(meta.bpm)} BPM, ${res.chart.notes.length} ${L('notes', 'nut')})`, 1);
         toast(`${L('Added', 'Dodano')}: ${meta.title}`, 3000);
         return;
       }
