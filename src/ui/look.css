@@ -609,3 +609,50 @@ html #select .flist { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px)
 @media (pointer: coarse) {
   html #ui ::-webkit-scrollbar, html .ask ::-webkit-scrollbar, html #results::-webkit-scrollbar, html #select::-webkit-scrollbar { width: 0; }
 }
+
+/* ================= panel utworu (komputer): jedna kolumna, jedna lewa krawędź, jeden rytm ================= */
+@media (min-width: 701px) and (min-aspect-ratio: 3/4) {
+  html #select .detail { display: flex; flex-direction: column; justify-content: center; align-items: stretch; width: min(100%, 560px); gap: 0; }
+  html #select .detail .shead, html #select .detail .dpanel { width: 100%; padding: 0; margin: 0; }
+  html #select .detail .genre { display: inline-block; padding: 3px 12px; margin-bottom: 10px; border-radius: 99px; background: color-mix(in srgb, var(--c1) 22%, transparent); }
+  html #select .detail .big { margin: 0 0 8px; }
+  html #select .detail .art { margin: 0 0 clamp(14px, 3vh, 28px); }
+  html #select .flabel { margin: 0 0 6px 6px; font-size: 14px; letter-spacing: .08em; color: #a9a9bd; }
+  html #select .dpanel .gmodes, html #select .dpanel .diffs, html #select .dpanel .modline { margin: 0 0 clamp(10px, 2vh, 18px); }
+  html #select .dpanel .modbtn { min-height: 48px; }
+  html #select .dpanel .record { margin: 0 0 10px; padding: 0; border: 0; text-align: center; }
+  /* START na całą szerokość, pod nim trzy równe, podpisane przyciski */
+  html #select .dpanel .actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: none; }
+  html #select .dpanel .actions .cta { grid-row: 1; grid-column: 1 / -1; order: 0; width: 100%; min-height: 64px; }
+  html #select .dpanel .actions .pill, html #select .dpanel .actions .del { grid-row: 2; order: 0; display: flex; align-items: center; justify-content: center; gap: 9px; width: auto; min-width: 0; min-height: 44px; padding: 0 10px; border: 0; border-radius: 99px; background: #ffffff0f; text-indent: 0; }
+  html #select .dpanel .actions .pill:hover { background: #ffffff1f; }
+  html #select .dpanel .actions .pill span { display: inline; font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html #select .dpanel .actions .pill svg { flex: none; width: 18px; height: 18px; }
+  html #select .dpanel .actions .catb i { flex: none; width: 12px; height: 12px; }
+}
+/* panel ma się mieścić bez przewijania: wysokości liczone od wysokości okna */
+@media (min-width: 701px) and (min-aspect-ratio: 3/4) {
+  html #select .detail .big { font-size: clamp(30px, min(4vw, 6.4vh), 70px); }
+  html #select .detail .art { margin-bottom: clamp(8px, 2vh, 22px); }
+  html #select .detail .genre { margin-bottom: clamp(4px, 1vh, 10px); }
+  html #select .flabel { margin-bottom: 3px; font-size: 13px; }
+  html #select .dpanel .gmodes, html #select .dpanel .diffs, html #select .dpanel .modline { margin-bottom: clamp(6px, 1.4vh, 16px); }
+  html #select .dpanel .gmode { min-height: clamp(32px, 5vh, 46px); }
+  html #select .dpanel .modbtn { min-height: clamp(32px, 5vh, 48px); }
+  html #select .dpanel .diffs { padding: 4px; }
+  html #select .dpanel .diffs .diff, html #select .dpanel .diffs .diff.sel, html #select .dpanel .diffs .diff.demon.sel, html #select .dpanel .diffs .diff.psycho.sel { min-height: clamp(72px, 13vh, 122px); padding-top: clamp(5px, 1.2vh, 14px); gap: 2px; }
+  html #select .dpanel .diffs .diff b { font-size: clamp(22px, 3.6vh, 34px); }
+  html #select .dpanel .diffs .diff .dm { height: clamp(18px, 4.4vh, 44px); }
+  html #select .dpanel .diffs .diff .dm i, html #select .dpanel .diffs .diff .dm i.lit { height: calc((4px + (var(--d) * 6 + var(--k)) * 1.1px) * min(1, 100vh / 950px)); }
+  html #select .dpanel .record { margin-bottom: 6px; }
+  html #select .dpanel .actions { gap: 6px 8px; }
+  html #select .dpanel .actions .cta { min-height: clamp(44px, 7vh, 64px); padding-block: 6px; font-size: clamp(22px, 3.6vh, 32px); }
+  html #select .dpanel .actions .pill, html #select .dpanel .actions .del { min-height: clamp(32px, 5vh, 44px); }
+}
+@media (min-width: 701px) and (min-aspect-ratio: 3/4) and (max-height: 720px) { html #select .hint { display: none; } }
+@media (min-width: 701px) and (min-aspect-ratio: 3/4) {
+  html #select .detail .genre { align-self: flex-start; width: max-content; }
+  html #select .dpanel .actions { display: flex; flex-wrap: wrap; }
+  html #select .dpanel .actions .cta { flex: 1 0 100%; order: -1; }
+  html #select .dpanel .actions .pill, html #select .dpanel .actions .del { flex: 1 1 0; }
+}
