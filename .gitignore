@@ -20,3 +20,14 @@ node_modules/
 # pobrane utwory (cudze nagrania) i lokalne ustawienia narzędzi
 public/songs/yt-*/
 .claude/settings.local.json
+
+# aplikacje (budowane na GitHubie)
+desktop/node_modules/
+desktop/dist/
+desktop/web/
+desktop/icon.png
+android/app/src/main/assets/
+android/app/src/main/res/mipmap-xxxhdpi/
+*.keystore
+android/**/build/
+android/.gradle/

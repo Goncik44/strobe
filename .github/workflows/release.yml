@@ -1,0 +1,73 @@
+# Buduje APK i program na Windows i wystawia je do pobrania. Start: tag v* albo przycisk „Run workflow”.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build:cloud
+      - run: rm dist-cloud/_worker.js dist-cloud/.assetsignore
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: dist-cloud }
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: android/app/src/main/assets/web }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: |
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          cp public/icons/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          echo "$KEYSTORE_B64" | base64 -d > android/app/strobe.keystore
+          cd android && gradle :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../STROBE.apk
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_FILE: strobe.keystore
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: STROBE.apk }
+  windows:
+    needs: web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: desktop/web }
+      - run: |
+          cp public/icons/icon-512.png desktop/icon.png
+          cd desktop
+          npm install
+          npm run dist
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: 'desktop/dist/STROBE-*.exe' }
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: out }
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: out }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: STROBE
+          files: out/*

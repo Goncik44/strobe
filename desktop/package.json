@@ -1,0 +1,17 @@
+{
+  "name": "strobe-desktop",
+  "productName": "STROBE",
+  "version": "4.4.0",
+  "description": "STROBE - gra rytmiczna",
+  "author": "GONCIK",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^38.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "dev.strobe.game",
+    "files": ["main.js", "web/**"],
+    "win": { "target": ["portable", "nsis"], "icon": "icon.png" },
+    "portable": { "artifactName": "STROBE-portable.exe" },
+    "nsis": { "artifactName": "STROBE-instalator.exe" }
+  }
+}
