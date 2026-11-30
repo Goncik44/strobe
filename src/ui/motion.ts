@@ -63,25 +63,16 @@ export function initMotion() {
     true,
   );
   if (!matchMedia('(pointer: fine)').matches) return;
-  let pulled: HTMLElement | null = null;
+  // światło za kursorem; przyciski stoją w miejscu (przyciąganie do kursora potrafiło migać na krawędziach)
   window.addEventListener(
     'pointermove',
     (e) => {
       if (calm() || document.body.classList.contains('playing')) return;
-      const t = e.target as Element | null;
-      const lit = t?.closest?.<HTMLElement>('.mbtn, .song, .modcard, .sgroup, .dpanel');
-      if (lit) {
-        const r = lit.getBoundingClientRect();
-        lit.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        lit.style.setProperty('--my', `${e.clientY - r.top}px`);
-      }
-      const pull = t?.closest?.<HTMLElement>('.mbtn, .cta, .back') ?? null;
-      if (pulled && pulled !== pull) pulled.style.translate = '';
-      pulled = pull;
-      if (pull) {
-        const r = pull.getBoundingClientRect();
-        pull.style.translate = `${((e.clientX - r.left) / r.width - 0.5) * 8}px ${((e.clientY - r.top) / r.height - 0.5) * 6}px`;
-      }
+      const lit = (e.target as Element | null)?.closest?.<HTMLElement>('.mbtn, .song, .modcard, .sgroup, .dpanel');
+      if (!lit) return;
+      const r = lit.getBoundingClientRect();
+      lit.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      lit.style.setProperty('--my', `${e.clientY - r.top}px`);
     },
     { passive: true },
   );

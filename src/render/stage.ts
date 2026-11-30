@@ -69,7 +69,8 @@ export class Stage {
     this.app = new Application();
     await this.app.init({
       resizeTo: window,
-      antialias: true,
+      // telefon: bez antyaliasingu — przy gęstych ekranach go nie widać, a kosztuje klatki
+      antialias: !matchMedia('(pointer: coarse)').matches,
       backgroundColor: 0x050507,
       resolution: Math.min(window.devicePixelRatio || 1, 2),
       autoDensity: true,
@@ -158,6 +159,7 @@ export class Stage {
   setVsync(on: boolean) {
     if (on === this.vsync) return;
     this.vsync = on;
+    this.refresh = 60;
     const id = ++this.loop; // poprzednia pętla kończy się sama
     const ticker = this.app.ticker;
     if (on) return ticker.start();
@@ -177,11 +179,14 @@ export class Stage {
   /** faktycznie używana jakość (może być niższa niż wybrana, gdy auto) */
   quality: Quality = 'high';
   private slowTime = 0;
+  /** odświeżanie ekranu zgadnięte z najszybszego tempa klatek (60, 90, 120…) */
+  private refresh = 60;
 
   /** Wołane tylko w trakcie gry: po kilku sekundach poniżej 50 FPS schodzi o poziom (nie zapisuje ustawień). */
   autoQuality(dt: number) {
     if (!settings.autoQuality || document.hidden) return;
-    this.slowTime = this.fpsAvg < 50 ? this.slowTime + dt : Math.max(0, this.slowTime - dt * 2);
+    if (this.vsync) this.refresh = Math.max(this.refresh, Math.min(120, this.fpsAvg));
+    this.slowTime = this.fpsAvg < this.refresh * 0.8 ? this.slowTime + dt : Math.max(0, this.slowTime - dt * 2);
     if (this.slowTime < 4) return;
     this.slowTime = 0;
     const order: Quality[] = ['low', 'medium', 'high', 'ultra'];
@@ -191,7 +196,7 @@ export class Stage {
 
   applyQuality(q: Quality) {
     const dpr = window.devicePixelRatio || 1;
-    const res = q === 'low' ? 1 : q === 'medium' ? Math.min(dpr, matchMedia('(pointer: coarse)').matches ? 2 : 1.25) : q === 'high' ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+    const res = q === 'low' ? 1 : q === 'medium' ? Math.min(dpr, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.25) : q === 'high' ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
     if (this.app.renderer.resolution !== res) {
       this.app.renderer.resolution = res;
       this.app.renderer.resize(window.innerWidth, window.innerHeight);

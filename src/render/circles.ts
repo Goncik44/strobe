@@ -230,6 +230,12 @@ export class CircleField {
     p.disc.circle(0, 0, this.radius).fill({ color, alpha: 0.55 }).stroke({ width: 4, color: 0xffffff });
     p.disc.position.set(x, y);
     p.disc.visible = power >= 0.5 && label !== JUDGE_TEXT.miss;
+    // napisy się nie piętrzą: nowy zastępuje te, które leżałyby na nim
+    if (label) {
+      for (const o of this.pops) {
+        if (o !== p && o.text.visible && Math.abs(o.text.x - x) < this.radius * 2.4 && Math.abs(o.text.y - (y - this.radius * 1.6)) < this.radius * 1.2) o.text.visible = false;
+      }
+    }
     p.text.text = label;
     p.text.tint = label === JUDGE_TEXT.perfect ? 0xffffff : color;
     p.text.position.set(x, y - this.radius * 1.6);

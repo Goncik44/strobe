@@ -1,5 +1,4 @@
 import { burst, flyToMenu, initMotion } from './ui/motion';
-import { sidePanels } from './ui/sidepanels';
 import { replayView } from './ui/replayview';
 import { feed, type Action, type Input, type Mark } from './game/replay';
 import type { Spot } from './game/circles';
@@ -165,7 +164,6 @@ async function boot() {
   stage.fpsEl = hud.fps;
   input.laneAtX = (x, y) => stage.playfield.laneAtX(x, y);
   input.on(onLane);
-  const side = sidePanels(hud.el);
   // zapis ostatniej gry (tylko w pamięci) i stan jej odtwarzania
   let tape: { mods: Mods; spots: Spot[]; offsetMs: number; inputs: Input[]; marks: Mark[] } | null = null;
   let replaying = false;
@@ -588,7 +586,7 @@ async function boot() {
     shownMult = 1;
     hud.mult.dataset.lvl = '1';
     hud.multText.textContent = '';
-    hud.el.querySelectorAll('.milestone, .holdtag, .gain, .streak, .multup').forEach((n) => n.remove());
+    hud.el.querySelectorAll('.reward, .holdtag, .gain').forEach((n) => n.remove());
     for (const el of [hud.mult, hud.multText, hud.multBar, hud.score, hud.acc, hud.rank, hud.combo, hud.comboLbl, hud.prog, hud.hi, hud.health]) domCache.delete(el);
     hud.score.textContent = '0';
     hud.el.classList.add('on');
@@ -626,10 +624,8 @@ async function boot() {
         if (settings.hitsound) audio.sfx.hit(e.judge === 'perfect' ? 1 : e.judge === 'great' ? 0.75 : 0.45);
         popJudge(e.judge, e.err);
         vibrate(e.judge === 'perfect' ? 12 : 8);
-        if (settings.extraFx) reward(g, e.gain);
+        reward(g, e.gain, e.combo, circles);
         if (g.mods.furia && !circles) stage.shake(0.2);
-        // w kółkach duży napis zasłaniałby cele
-        if (e.combo === 25 || (e.combo > 0 && e.combo % 50 === 0)) circles ? stage.kick(1.2) : milestone(e.combo);
         if (e.combo === 50) setFire(true);
       }
     };
@@ -672,29 +668,48 @@ async function boot() {
     };
   }
 
-  /** Pływające punkty, licznik serii PERFECT i błysk przy wyższym mnożniku. */
+  /** Pływające punkty i JEDEN baner nagrody naraz (próg combo > nowy mnożnik > seria PERFECT) — nic się nie nakłada. */
   let shownMult = 1;
-  function reward(g: Gameplay, gain: number) {
-    const pop = h('div', 'gain');
-    pop.textContent = `+${Math.round(gain).toLocaleString(LOCALE)}`;
-    hud.el.appendChild(pop);
-    pop.addEventListener('animationend', () => pop.remove());
-    if (g.streak && g.streak % 10 === 0) {
-      const s = h('div', 'streak');
-      s.textContent = `PERFECT ×${g.streak}`;
-      hud.el.appendChild(s);
-      s.addEventListener('animationend', () => s.remove());
-      stage.kick(0.8);
+  function reward(g: Gameplay, gain: number, combo: number, circles: boolean) {
+    if (settings.extraFx) {
+      const pop = h('div', 'gain');
+      pop.textContent = `+${Math.round(gain).toLocaleString(LOCALE)}`;
+      hud.el.querySelectorAll('.gain').forEach((n) => n.remove());
+      hud.el.appendChild(pop);
+      pop.addEventListener('animationend', () => pop.remove());
     }
-    if (g.mult > shownMult) {
-      const big = h('div', 'multup');
-      big.textContent = `×${g.mult}`;
-      hud.el.appendChild(big);
-      big.addEventListener('animationend', () => big.remove());
+    const milestone = combo === 25 || (combo > 0 && combo % 50 === 0);
+    const multUp = g.mult > shownMult;
+    if (multUp) {
+      shownMult = g.mult;
       audio.sfx.multiplier(g.mult);
       stage.kick(1.4);
       stage.strobe(0.1);
-      stage.playfield.dropBurst();
+      if (!circles) stage.playfield.dropBurst();
+    }
+    if (milestone) {
+      stage.kick(1.2);
+      if (combo >= 50) stage.strobe(0.12);
+      banner(String(combo), combo >= 100 ? 'UNSTOPPABLE' : combo >= 50 ? 'ON FIRE' : 'COMBO', combo >= 50 ? 'fire' : 'gold', multUp ? `×${g.mult}` : '');
+    } else if (!settings.extraFx) return;
+    else if (multUp) banner(`×${g.mult}`, L('MULTIPLIER', 'MNOŻNIK'), 'mult');
+    else if (g.streak && g.streak % 10 === 0) {
+      stage.kick(0.8);
+      banner(String(g.streak), L('PERFECT STREAK', 'SERIA PERFECT'), 'streak');
+    }
+  }
+
+  function banner(big: string, label: string, tier: 'streak' | 'mult' | 'gold' | 'fire', extra = '') {
+    hud.el.querySelectorAll('.reward').forEach((n) => n.remove());
+    const el = h('div', `reward ${tier}`, '<i class="rays"></i><i class="ring"></i><b></b><span></span><em></em>');
+    el.querySelector('b')!.textContent = big;
+    el.querySelector('span')!.textContent = label;
+    el.querySelector('em')!.textContent = extra;
+    hud.el.appendChild(el);
+    el.addEventListener('animationend', (ev) => ev.target === el && el.remove());
+    if (tier !== 'streak') {
+      const r = el.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, tier === 'fire' ? 30 : 18, Math.min(innerWidth * 0.42, 260));
     }
   }
 
@@ -706,15 +721,6 @@ async function boot() {
   function setFire(on: boolean) {
     stage.playfield.setFire(on);
     hud.comboBox.classList.toggle('fire', on);
-  }
-
-  function milestone(n: number) {
-    const el = h('div', 'milestone');
-    el.innerHTML = `<b>${n}</b><span>${n >= 100 ? 'UNSTOPPABLE' : n >= 50 ? 'ON FIRE' : 'COMBO'}</span>`;
-    hud.el.appendChild(el);
-    el.addEventListener('animationend', (ev) => ev.target === el && el.remove());
-    stage.kick(1.2);
-    if (n >= 50) stage.strobe(0.12);
   }
 
   function popJudge(j: Judge, err: number) {
@@ -743,7 +749,8 @@ async function boot() {
       tick.addEventListener('animationend', () => tick.remove());
       if (hud.ebar.childElementCount > 24) hud.ebar.firstElementChild?.nextElementSibling?.remove();
     }
-    hud.combo.animate([{ transform: 'translateY(-5px) scale(1.2)' }, { transform: 'translateY(1px) scale(.97)', offset: 0.55 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
+    const hot = Number(hud.comboBox.dataset.tier ?? 0);
+    hud.combo.animate([{ transform: `translateY(-5px) scale(${1.2 + hot * 0.06})` }, { transform: 'translateY(1px) scale(.97)', offset: 0.55 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
 
   function onLane(lane: number, down: boolean, t: number) {
@@ -1019,7 +1026,9 @@ async function boot() {
           });
           view.update(t, game);
         } else game.update((updatedAt = t));
-        shownMult = game.mult;
+        if (game.mult < shownMult) shownMult = game.mult; // po zerwaniu combo nowy wzrost znów świętujemy
+        const tier = game.combo >= 100 ? 4 : game.combo >= 50 ? 3 : game.combo >= 25 ? 2 : game.combo >= 10 ? 1 : 0;
+        setDom(hud.comboBox, 'tier', String(tier), (v) => (hud.comboBox.dataset.tier = v));
         setText(hud.multText, game.mult > 1 ? `×${game.mult}` : '');
         setStyle(hud.multBar, 'transform', `scaleX(${game.multProgress.toFixed(2)})`);
         setDom(hud.mult, 'lvl', String(game.mult), (v) => (hud.mult.dataset.lvl = v));
@@ -1069,7 +1078,6 @@ async function boot() {
     }
     // szerokość planszy (4, 5 albo 6 torów) dla paska życia i paneli bocznych
     if (game) setDom(hud.el, 'fw', `${stage.playfield.fieldW}px`, (v) => hud.el.style.setProperty('--fw', v));
-    side.draw((mode === 'count' || mode === 'play') && cur?.gm === 'tiles' && !replaying ? game : null, stage.playfield.fieldW, stage.playfield.colors);
     stage.update(dt, diagClock ? { bass: 0.8, mid: 0.5, high: 0.4 } : music, beatVal);
     // test urządzenia ma własny zegar; w grze rysujemy wygładzonym
     stage.render(dt, !diagClock && mode === 'play' ? drawTime(t, dt, audio.rate) : t);

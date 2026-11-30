@@ -922,7 +922,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
           row(L('Screen shake', 'Drżenie ekranu'), L('Turn off if uncomfortable', 'Wyłącz przy dyskomforcie'), toggle(() => settings.shake, (v) => (settings.shake = v))),
           row(L('Flashes and strobe', 'Błyski i stroboskop'), L('Turn off if light sensitive', 'Wyłącz przy światłowrażliwości'), toggle(() => settings.flash, (v) => (settings.flash = v))),
         ),
-        resetBtn(['vsync', 'autoQuality', 'quality', 'bgDim', 'laneOpacity', 'shake', 'flash', 'showFps', 'extraFx', 'sidePanels']),
+        resetBtn(['vsync', 'autoQuality', 'quality', 'bgDim', 'laneOpacity', 'shake', 'flash', 'showFps', 'extraFx']),
       );
     }
     hoverSfx(pane);

@@ -94,8 +94,6 @@ export interface Settings {
   lang: Lang;
   /** pływające punkty, serie i błyski mnożnika */
   extraFx: boolean;
-  /** delikatne wykresy po bokach planszy (komputer) */
-  sidePanels: boolean;
   /** wielkość kółek (1 = domyślna) */
   targetSize: number;
 }
@@ -136,7 +134,6 @@ export const defaultSettings: Settings = {
   gameMode: 'tiles',
   lang: 'en',
   extraFx: true,
-  sidePanels: true,
   targetSize: 1,
   mods: { noFail: false, mirror: false, random: false, tempo: 1, hidden: false, sudden: false, noHolds: false, furia: false, lanes5: false, lanes6: false },
 };
