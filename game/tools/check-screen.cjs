@@ -1,6 +1,6 @@
 // Samokontrola: node tools/check-screen.cjs — rozdzielczości okna na PC.
 const assert = require('node:assert/strict');
-const { sizesFor, merge } = require('../desktop/screen.js');
+const { sizesFor, merge } = require('../../apps/desktop/screen.js');
 
 assert.deepEqual(sizesFor(1920, 1080), ['1280x720', '1366x768', '1600x900']);
 assert.deepEqual(sizesFor(2560, 1440), ['1280x720', '1366x768', '1600x900', '1920x1080']);

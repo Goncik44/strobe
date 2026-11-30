@@ -4,7 +4,7 @@ name: release
 on:
   push:
     branches: [master, main]
-    paths-ignore: ['**.md', 'docs/**']
+    paths-ignore: ['**.md', '.github/img/**']
   workflow_dispatch:
 concurrency: release
 permissions:
@@ -13,6 +13,8 @@ jobs:
   # osobne zadanie: błąd publikacji strony (np. zły token) nie może zatrzymać budowania aplikacji
   site:
     runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: game }
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -27,6 +29,8 @@ jobs:
         run: npx wrangler pages deploy --branch main
   web:
     runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: game }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,24 +39,24 @@ jobs:
       - run: npm run build:cloud
       - run: rm dist-cloud/_worker.js dist-cloud/.assetsignore
       - uses: actions/upload-artifact@v4
-        with: { name: web, path: dist-cloud }
+        with: { name: web, path: game/dist-cloud }
   android:
     needs: web
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: web, path: android/app/src/main/assets/web }
+        with: { name: web, path: apps/android/app/src/main/assets/web }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: |
-          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
-          cp public/icons/icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          echo "$KEYSTORE_B64" | base64 -d > android/app/strobe.keystore
-          cd android && gradle :app:assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../STROBE.apk
+          mkdir -p apps/android/app/src/main/res/mipmap-xxxhdpi
+          cp game/public/icons/icon-192.png apps/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          echo "$KEYSTORE_B64" | base64 -d > apps/android/app/strobe.keystore
+          cd apps/android && gradle :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../../STROBE.apk
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -67,15 +71,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { name: web, path: desktop/web }
+        with: { name: web, path: apps/desktop/web }
       - run: |
-          cp public/icons/icon-512.png desktop/icon.png
-          cd desktop
+          cp game/public/icons/icon-512.png apps/desktop/icon.png
+          cd apps/desktop
           npm install
           npm run dist
         shell: bash
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: 'desktop/dist/STROBE-*.exe' }
+        with: { name: windows, path: 'apps/desktop/dist/STROBE-*.exe' }
   release:
     needs: [android, windows]
     runs-on: ubuntu-latest

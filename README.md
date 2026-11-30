@@ -10,7 +10,7 @@
 [**Windows**](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-instalator.exe) &nbsp;·&nbsp;
 [**Windows bez instalacji**](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-portable.exe)
 
-<img src="docs/img/gra.jpg" alt="Rozgrywka: kafle spadające po czterech torach, ocena PERFECT i combo" width="100%">
+<img src=".github/img/gra.jpg" alt="Rozgrywka: kafle spadające po czterech torach, ocena PERFECT i combo" width="100%">
 
 </div>
 
@@ -26,11 +26,11 @@
 
 <div align="center">
 
-<img src="docs/img/menu.jpg" alt="Menu główne" width="49%"> <img src="docs/img/wynik.jpg" alt="Ekran wyniku z oceną S" width="49%">
+<img src=".github/img/menu.jpg" alt="Menu główne" width="49%"> <img src=".github/img/wynik.jpg" alt="Ekran wyniku z oceną S" width="49%">
 
 ## Na telefonie
 
-<img src="docs/img/tel-menu.jpg" alt="Menu na telefonie" width="30%"> <img src="docs/img/tel-utwory.jpg" alt="Wybór trudności na telefonie" width="30%"> <img src="docs/img/tel-gra.jpg" alt="Rozgrywka na telefonie" width="30%">
+<img src=".github/img/tel-menu.jpg" alt="Menu na telefonie" width="30%"> <img src=".github/img/tel-utwory.jpg" alt="Wybór trudności na telefonie" width="30%"> <img src=".github/img/tel-gra.jpg" alt="Rozgrywka na telefonie" width="30%">
 
 </div>
 
@@ -50,9 +50,10 @@ Aplikacje przy starcie same biorą najnowszą wersję gry. Bez internetu działa
 <details>
 <summary>Dla programisty</summary>
 
-TypeScript, Vite, PixiJS (WebGL), Web Audio. API: Cloudflare Pages.
+Gra: `game/`. Aplikacje: `apps/`. TypeScript, Vite, PixiJS (WebGL), Web Audio. API: Cloudflare Pages.
 
 ```
+cd game
 npm install
 npm run dev
 ```

@@ -1,37 +1,20 @@
-
-# narzędzie pobierane automatycznie przy pierwszym imporcie
-tools/bin/
-
-# Cloudflare / Wrangler (stan lokalny)
+node_modules/
+dist*/
 .wrangler/
-.dev.vars
+*.keystore
 
-# wyniki buildów — odtwarzane komendą npm run build / build:cloud
-dist/
-dist-cloud/
-dist-pages-standalone/
-
-# zrzuty z testów UI
+# lokalne
+.claude/
+CLAUDE.md
+game/public/songs/yt-*/
+game/tools/bin/
+game/reports/
 reports/
 
-# zależności
-node_modules/
-
-# pobrane utwory (cudze nagrania) i lokalne ustawienia narzędzi
-public/songs/yt-*/
-.claude/settings.local.json
-
-# aplikacje (budowane na GitHubie)
-desktop/node_modules/
-desktop/dist/
-desktop/web/
-desktop/icon.png
-android/app/src/main/assets/
-android/app/src/main/res/mipmap-xxxhdpi/
-*.keystore
-android/**/build/
-android/.gradle/
-
-# notatki robocze
-CLAUDE.md
-.claude/
+# budowane na GitHubie
+apps/desktop/web/
+apps/desktop/icon.png
+apps/android/app/src/main/assets/
+apps/android/app/src/main/res/mipmap-xxxhdpi/
+apps/android/**/build/
+apps/android/.gradle/
