@@ -1483,3 +1483,24 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 
 /* powiadomienie: ten sam język co reszta — bez ramki, miękkie światło, pismo z gry */
 .toast { width: max-content; max-width: min(560px, 92vw); padding: 12px 26px; border: 0; border-radius: 28px; background: linear-gradient(180deg, rgba(30, 28, 52, .96), rgba(12, 12, 24, .96)); box-shadow: inset 0 1px 0 #ffffff1f, 0 0 44px -12px var(--mgla, var(--acc)), 0 18px 40px -18px #000; font-family: var(--display); font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: .03em; text-align: center; color: #fff; }
+
+/* ============ efekty w grze: jeden ruch — wyskok, chwila, odpłynięcie ============ */
+@keyframes fx-pop {
+  0% { opacity: 0; scale: .6; translate: var(--tx, 0) 20px; }
+  20% { opacity: 1; scale: 1.09; translate: var(--tx, 0) -2px; }
+  34% { scale: 1; translate: var(--tx, 0) 0; }
+  70% { opacity: 1; }
+  100% { opacity: 0; scale: .97; translate: var(--tx, 0) -36px; }
+}
+.gain { animation: fx-pop .75s ease-out forwards; }
+.streak, .multup { --tx: -50%; }
+.streak { animation: fx-pop 1s ease-out forwards; }
+.multup { animation: fx-pop 1s ease-out forwards; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 30px var(--mgla, var(--acc2)), 0 0 70px var(--mgla, var(--acc2)); filter: none; }
+.milestone { animation: fx-pop 1.25s ease-out forwards; }
+.milestone b { -webkit-text-stroke: 0; color: #fff; text-shadow: 0 0 34px var(--mgla, var(--acc2)), 0 0 80px var(--mgla, var(--acc2)); }
+.holdtag { animation: fx-pop .85s ease-out forwards; }
+/* odliczanie: liczba siada sprężyście, pierścień rozchodzi się i gaśnie */
+@keyframes cdbox { 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cdnum { 0% { transform: scale(1.6); opacity: 0; } 26% { transform: scale(.95); opacity: 1; } 40% { transform: scale(1.02); } 55% { transform: scale(1); } 100% { transform: scale(.82); } }
+@keyframes cdring { 0% { transform: scale(.55); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gain, .streak, .multup, .milestone, .holdtag { animation-duration: .01s; } }

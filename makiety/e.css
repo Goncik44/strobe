@@ -295,3 +295,67 @@ html #hud .early { top: calc(55% + 30px); }
 html #hud .health { width: 4px; }
 html #hud .progress { height: 3px; }
 html #hud .pausebtn { width: 42px; height: 42px; right: 22px; bottom: 20px; }
+
+/* ================= menu główne: ten sam język co lista i ustawienia ================= */
+html #menu .mbtn.play, html #menu .mbtn.play.sel { border-radius: 99px; padding: 16px 34px 16px 40px; box-shadow: 0 0 60px -10px var(--mgla); }
+html #menu .mbtn.play:hover { box-shadow: 0 0 90px -6px var(--mgla); }
+html #menu .mbtn:not(.play), html #menu .mbtn:not(.play).sel { border-radius: 99px; background-color: #ffffff0f; }
+html #menu .mbtn:not(.play).sel, html #menu .mbtn:not(.play):hover { background-color: #ffffff21; }
+html #menu .mdeck { gap: 12px; }
+html #menu .logo { filter: drop-shadow(0 0 44px color-mix(in srgb, var(--mgla) 65%, transparent)); }
+/* plansza demo wyłania się z tła, bez twardych krawędzi */
+html #menu .mart { -webkit-mask: linear-gradient(transparent, #000 24%, #000 84%, transparent); mask: linear-gradient(transparent, #000 24%, #000 84%, transparent); }
+html #menu .mfoot, html #menu .mtop, html #menu .aboutlink { color: #b9b9cc; }
+html #menu.screen.on .mhead, html #menu.screen.on .mbtn, html #menu.screen.on .aboutlink, html #menu.screen.on .mfoot { animation: wplyw .9s var(--sprezyna) backwards; }
+html #menu.screen.on .mbtn:nth-child(1) { animation-delay: .08s; } html #menu.screen.on .mbtn:nth-child(2) { animation-delay: .14s; } html #menu.screen.on .mbtn:nth-child(3) { animation-delay: .2s; }
+html #menu.screen.on .aboutlink, html #menu.screen.on .mfoot { animation-delay: .28s; }
+
+/* ================= ustawienia od nowa: zakładki na górze, treść w jednej kolumnie ================= */
+html #settings { --acc2: var(--mgla); }
+html #settings .panel-head, html #settings .setbody { width: min(880px, 100%); }
+html #settings .setbody { display: flex; flex-direction: column; align-items: stretch; gap: 18px; flex: 1; min-height: 0; padding: 0; }
+html #settings .tabs { isolation: isolate; flex: none; align-self: center; display: flex; flex-direction: row; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 6px; border: 0; border-radius: 99px; background: #ffffff0f; }
+html #settings .tab { flex: none; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 99px; color: #b9b9cc; transition: color .3s var(--gladko), scale .4s var(--sprezyna); }
+html #settings .tab em { display: none; }
+html #settings .tab b { font-size: 18px; letter-spacing: .06em; }
+html #settings .tab svg, html #settings .tab.sel svg { width: 18px; height: 18px; color: currentColor; }
+html #settings .tab.sel, html #settings .tab:hover { color: #fff; }
+html #settings .tab > .soczewka { position: absolute; inset: 0; z-index: -1; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--mgla) 72%, #ffffff14); box-shadow: 0 8px 26px -8px var(--mgla); }
+html #settings .setpane { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 2px 2px 40px; -webkit-mask: linear-gradient(#000 calc(100% - 44px), transparent); mask: linear-gradient(#000 calc(100% - 44px), transparent); }
+html #settings .sgroup, html #settings .modgroup, html #settings .tempo { margin: 0 0 22px; padding: 0; border: 0; background: none; }
+html #settings .sgroup:hover { background-image: none; }
+html #settings .sgroup h3, html #settings .modgroup h4 { margin: 0 0 10px 18px; font-size: 22px; letter-spacing: .06em; color: #fff; text-shadow: 0 0 22px var(--mgla); }
+html #settings .row, html #settings .calbox, html #settings .keys, html #settings .tempo { margin-bottom: 8px; padding: 14px 22px; border: 0; border-radius: 24px; background: #ffffff0b; transition: background-color .3s var(--gladko), box-shadow .4s var(--gladko); }
+html #settings .row:hover, html #settings .calbox:hover { background: #ffffff16; box-shadow: inset 3px 0 0 var(--mgla); }
+html #settings .row .n, html #settings .calbox .n { font-size: 20px; }
+html #settings .row .d, html #settings .calbox .d { color: #a9a9bd; }
+/* suwaki, przełączniki, wybory */
+html #settings .slider input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--mgla), color-mix(in srgb, var(--mgla) 55%, #fff) var(--p, 50%), #ffffff1a var(--p, 50%)); }
+html #settings .slider input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -6px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--mgla) 32%, transparent), 0 4px 12px #0008; transition: box-shadow .3s var(--gladko), scale .3s var(--sprezyna); }
+html #settings .slider input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 8px color-mix(in srgb, var(--mgla) 38%, transparent), 0 4px 12px #0008; }
+html #settings .slider output { background: #ffffff12; border-radius: 99px; padding: 6px 12px; }
+html #settings .toggle { width: 58px; height: 32px; background: #ffffff1f; transition: background-color .35s var(--gladko), box-shadow .35s; }
+html #settings .toggle::after { top: 4px; left: 4px; width: 24px; height: 24px; background: #fff; transition: transform .5s var(--sprezyna), width .2s; }
+html #settings .toggle.on { background: var(--mgla); box-shadow: 0 0 22px -4px var(--mgla); }
+html #settings .toggle.on::after { transform: translateX(26px); background: #fff; }
+html #settings .seg { padding: 4px; border-radius: 99px; background: #ffffff10; }
+html #settings .seg button { padding: 9px 18px; border-radius: 99px; transition: background-color .3s var(--gladko), color .3s, scale .4s var(--sprezyna); }
+html #settings .seg button.sel, html #settings .sound.sel { background: #fff; color: #07070d; box-shadow: 0 0 24px -6px var(--mgla); animation: stuk .34s var(--sprezyna); }
+html #settings .sound { border: 0; border-radius: 99px; background: #ffffff10; color: #d4d4e2; transition: background-color .3s var(--gladko), scale .4s var(--sprezyna); }
+html #settings .sound:hover { background: #ffffff22; }
+/* klawisze jak na planszy */
+html #settings .keys { gap: 10px; }
+html #settings .keycol { padding: 8px; border: 0; border-radius: 22px; background: #ffffff0a; }
+html #settings .keybtn, html #settings .kbds .keybtn { border: 0; border-radius: 16px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff24, 0 4px 0 #0007; transition: translate .15s, box-shadow .3s, background-color .3s; }
+html #settings .keybtn:hover { background: color-mix(in srgb, var(--mgla) 34%, #ffffff10); translate: 0 -2px; }
+html #settings .keybtn:active { translate: 0 3px; box-shadow: inset 0 0 0 1px #ffffff24, 0 1px 0 #0007; }
+html #settings .calbar { border: 0; border-radius: 99px; background: #0006; }
+html #settings .modcard { border: 0; border-radius: 22px; background: #ffffff0b; transition: background-color .3s var(--gladko), box-shadow .4s, scale .4s var(--sprezyna); }
+html #settings .modcard:hover { background: #ffffff18; scale: 1.02; }
+html #settings .modcard.on { background: color-mix(in srgb, var(--mgla) 42%, #ffffff0a); box-shadow: 0 0 30px -10px var(--mgla), inset 0 0 0 1px color-mix(in srgb, var(--mgla) 70%, #fff); }
+html #settings .pill.reset { align-self: center; display: block; margin: 8px auto 0; }
+/* zmiana zakładki: wiersze wpływają po kolei */
+html #settings.screen.on .sgroup, html #settings.screen.on .modgroup, html #settings.screen.on .tempo { animation: wplyw .6s var(--gladko) backwards; }
+html #settings.screen.on .sgroup:nth-child(2) { animation-delay: .06s; } html #settings.screen.on .sgroup:nth-child(3) { animation-delay: .12s; }
+html #settings.screen.on .row, html #settings.screen.on .keycol { animation: none; }
+@media (max-width: 700px) { html #settings .tab b { display: none; } html #settings .tab { padding: 0 16px; } }

@@ -54,10 +54,11 @@ export class Stage {
   private sceneW = { menu: 1, rap: 0, club: 0, pop: 0, classic: 0 };
   private lookFx: LookFx = { ...LOOKS.menu.fx };
 
-  private zoom = new Spring(0, 0, 220, 16);
-  private rot = new Spring(0, 0, 90, 10);
-  private sx = new Spring(0, 0, 400, 20);
-  private sy = new Spring(0, 0, 400, 20);
+  // mocniej tłumione: uderzenie wraca płynnie, bez drgania
+  private zoom = new Spring(0, 0, 180, 22);
+  private rot = new Spring(0, 0, 90, 15);
+  private sx = new Spring(0, 0, 320, 28);
+  private sy = new Spring(0, 0, 320, 28);
   private shakeAmt = 0;
   playfieldAlpha = 0;
   private playfieldAlphaTarget = 0;
@@ -390,9 +391,11 @@ export class Stage {
     const sc = 1 + this.zoom.x * 0.012 + fx.beat * 0.004 * lf.kick * (this.fury && this.field === 'tiles' ? 3 : 1);
     this.camera.scale.set(sc);
     this.camera.rotation = this.rot.x * 0.5;
-    this.camera.position.set(this.w / 2 + this.sx.x * 0.02, this.h / 2 + this.sy.x * 0.02);
+    // plansza wjeżdża od dołu przy starcie i tak samo odjeżdża na koniec
+    const away = (1 - this.playfieldAlpha) ** 2;
+    this.camera.position.set(this.w / 2 + this.sx.x * 0.02, this.h / 2 + this.sy.x * 0.02 + away * 90);
 
-    this.playfieldAlpha = damp(this.playfieldAlpha, this.playfieldAlphaTarget, 6, dt);
+    this.playfieldAlpha = damp(this.playfieldAlpha, this.playfieldAlphaTarget, 5, dt);
     this.camera.alpha = this.playfieldAlpha;
     if (this.playfieldAlpha < 0.01 && this.playfieldAlphaTarget === 0) this.playfield.container.visible = this.circles.container.visible = false;
 

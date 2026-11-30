@@ -95,6 +95,23 @@ vec3 sceneAurora(vec2 p, float t) {
     vec3 c = i == 0 ? uColA : (i == 1 ? uColB : (i == 2 ? uColC : mix(uColB, uColA, 0.5)));
     col += c * band * stria * fade * (0.38 - fi * 0.045) * (1.0 + uBass * 0.35 + uBeat * 0.12);
   }
+  // trzy powolne reflektory z góry (klubowy charakter jak w grze)
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    vec2 d = p - vec2((fi - 1.0) * 0.62, -0.72);
+    float ang = atan(d.x, d.y) - sin(t * (0.11 + fi * 0.035) + fi * 2.4) * 0.45;
+    float cone = exp(-ang * ang * 55.0) + exp(-ang * ang * 900.0) * 0.5;
+    col += mix(uColA, uColB, fi * 0.5) * cone * exp(-length(d) * 1.25) * 0.13 * (1.0 + uBass * 0.6 + uBeat * 0.25);
+  }
+  // podłoga w perspektywie płynąca w stronę patrzącego
+  float fy = p.y - 0.2;
+  if (fy > 0.0) {
+    float z = 0.11 / (fy + 0.025);
+    float gx = abs(fract((p.x + uPan.x * 0.02) * z * 2.4) - 0.5);
+    float gz = abs(fract(z * 1.6 + t * 0.16) - 0.5);
+    float grid = max(smoothstep(0.465, 0.5, gx), smoothstep(0.45, 0.5, gz));
+    col += mix(uColA, uColB, 0.5 + p.x * 0.4) * grid * smoothstep(0.0, 0.26, fy) * 0.12 * (1.0 + uBeat * 0.8);
+  }
   // łuna horyzontu
   col += mix(uColA, uColB, 0.5 + 0.5 * sin(p.x * 1.7 + t * 0.1)) * exp(-(p.y - 0.56) * (p.y - 0.56) * 25.0) * 0.09;
   return col;

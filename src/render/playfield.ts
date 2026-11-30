@@ -621,7 +621,7 @@ export class Playfield {
     this.ringCursor = (this.ringCursor + 1) % this.rings.length;
     r.active = true;
     r.t = 0;
-    r.dur = 0.3 + strength * 0.12;
+    r.dur = 0.4 + strength * 0.16;
     r.from = (this.laneW * 0.4) / 256;
     r.to = (this.laneW * (1.1 + strength * 0.7)) / 256;
     r.a = (0.3 + strength * 0.3) * this.punch;
@@ -704,34 +704,36 @@ export class Playfield {
     for (const w of this.waves) {
       if (!w.active) continue;
       w.t += dt;
-      const t = w.t / 0.35;
+      const t = w.t / 0.48;
       if (t >= 1) {
         w.active = false;
         w.s.visible = false;
         continue;
       }
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = 1 - Math.pow(1 - t, 4);
       w.s.position.set(w.x, this.recY);
       w.s.width = this.laneW * (0.8 + e * 3.4 * w.power);
       w.s.height = 26 * (1 - e) + 3;
-      w.s.alpha = (1 - t) * (0.5 + w.power * 0.5) * this.punch;
+      w.s.alpha = (1 - t) * (1 - t) * (0.6 + w.power * 0.55) * this.punch;
       w.s.tint = lerpColor(0xffffff, this.fireColor, this.fire);
     }
 
     for (const b of this.bursts) {
       if (!b.active) continue;
       b.t += dt;
-      const t = b.t / 0.24;
+      const t = b.t / 0.34;
       if (t >= 1) {
         b.active = false;
         b.tile.root.visible = false;
         continue;
       }
-      const grow = 1 + (1 - Math.pow(1 - t, 3)) * 0.14;
+      // wystrzela i miękko gaśnie
+      const grow = 1 + (1 - Math.pow(1 - t, 4)) * 0.2;
+      const fade = (1 - t) * (1 - t);
       this.shape(b.tile, b.x, b.y - (b.h * grow) / 2, b.h * grow);
       b.tile.root.visible = true;
-      b.tile.root.alpha = 1 - t;
-      b.tile.fill.alpha = 0.5 * this.punch * (1 - t);
+      b.tile.root.alpha = fade;
+      b.tile.fill.alpha = 0.55 * this.punch * fade;
     }
 
     for (const p of this.particles) {
@@ -748,7 +750,7 @@ export class Playfield {
       p.s.x += p.vx * dt;
       p.s.y += p.vy * dt;
       const t = p.life / p.max;
-      p.s.alpha = t;
+      p.s.alpha = t * (2 - t);
       p.s.scale.set(p.size * (this.laneW / 120) * (0.4 + t * 0.6));
     }
     for (const r of this.rings) {
@@ -760,9 +762,9 @@ export class Playfield {
         r.s.visible = false;
         continue;
       }
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = 1 - Math.pow(1 - t, 4);
       r.s.scale.set(lerp(r.from, r.to, e));
-      r.s.alpha = (1 - t) * r.a;
+      r.s.alpha = (1 - t) * (1 - t) * r.a * 1.25;
     }
   }
 
@@ -905,6 +907,9 @@ export class Playfield {
     v.fill.alpha = missed ? 0.25 : n.holding ? 0.8 + Math.sin(now * 28) * 0.1 : n.len > 0 ? 0.46 : 0.5 + near * 0.28;
     v.root.alpha = missed ? 0.4 * clamp(1 - (now - n.t - 0.3) / 0.5, 0, 1) : 1;
     v.mark.tint = missed ? 0xff2a4d : 0xffffff;
+    // kafelek wyłania się zza krawędzi ekranu zamiast pojawiać się nagle
+    const fromEdge = this.dirSign < 0 ? headY : this.h - headY;
+    if (!n.holding && !missed) v.root.alpha *= clamp((fromEdge + base * 0.5) / (this.h * 0.16), 0, 1);
     if (this.game?.mods.hidden && !n.holding && !missed) {
       const dist = (n.t - now) * this.pps;
       v.root.alpha = clamp((dist - this.tileH * 0.9) / (this.tileH * 1.4), 0, 1);

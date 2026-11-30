@@ -387,11 +387,29 @@ class AudioEngine {
     s.stop(t + dur + 0.05);
   }
 
+  /** Kliknięcie w menu w wybranym brzmieniu; `low` = „wstecz”, ton niżej. */
+  private uiClick(low: boolean) {
+    const f = low ? 392 : 587.33;
+    switch (settings.uiSound) {
+      case 'miekki': // ciepłe „pik” z odrobiną pogłosu
+        this.bell(f, 0.16, 0.1, 0.28, 0, [[1, 1], [2, 0.14]]);
+        this.thump(210, 120, 0.045, 0.07, 0);
+        break;
+      case 'drewno': // sucha pałeczka
+        this.tone(f * 1.7, f * 1.25, 'triangle', 0.03, 0.15);
+        this.noise(0.006, 0.07, 1800, 5200);
+        break;
+      case 'szklo': // jasne i krótkie
+        this.bell(f * 2.3, 0.2, 0.055, 0.4, 0, [[1, 1], [2.76, 0.22]]);
+        break;
+    }
+  }
+
   sfx = {
-    // menu ma być ciche: bez dźwięku przy najeżdżaniu i przy zmianie ekranu, kliknięcie to jedno miękkie „tuk”
+    // przy najeżdżaniu i zmianie ekranu cisza
     hover: () => {},
-    click: () => this.thump(260, 150, 0.05, 0.1, 0),
-    back: () => this.thump(190, 100, 0.06, 0.1, 0),
+    click: () => this.uiClick(false),
+    back: () => this.uiClick(true),
     swoosh: () => {},
     hit: (strength = 1, type: HitSound = settings.hitType) => {
       const v = strength * settings.volHit;

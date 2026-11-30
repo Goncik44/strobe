@@ -27,6 +27,14 @@ export const HIT_SOUNDS = [
 ] as const;
 export type HitSound = (typeof HIT_SOUNDS)[number][0];
 
+export const UI_SOUNDS = [
+  ['miekki', L('SOFT', 'MIĘKKI')],
+  ['drewno', L('WOOD', 'DREWNO')],
+  ['szklo', L('GLASS', 'SZKŁO')],
+  ['brak', L('OFF', 'WYŁ')],
+] as const;
+export type UiSound = (typeof UI_SOUNDS)[number][0];
+
 export const TEMPOS = [0.8, 1, 1.2, 1.4];
 
 export const MOD_LIST = [
@@ -63,6 +71,8 @@ export interface Settings {
   volSfx: number;
   hitsound: boolean;
   hitType: HitSound;
+  /** dźwięk klikania w menu */
+  uiSound: UiSound;
   volHit: number;
   scrollSpeed: number; // 1..12
   downscroll: boolean;
@@ -105,6 +115,7 @@ export const defaultSettings: Settings = {
   volSfx: 0.6,
   hitsound: true,
   hitType: 'klik',
+  uiSound: 'miekki',
   volHit: 1,
   scrollSpeed: 7,
   downscroll: true,

@@ -4,7 +4,7 @@ import { L, LOCALE, type Lang } from '../i18n';
 import { DIFFICULTIES, MAX_SONG_SECONDS, TITLE } from '../config';
 import { audio } from '../audio/engine';
 import { input } from '../core/input';
-import { activeMods, changesPlay, hasKeyboard, GAME_MODES, getRecord, HIT_SOUNDS, recordId, MOD_LIST, prettyKey, resetSettings, saveSettings, settings, TEMPOS, type GameMode, type Quality, type Settings } from '../core/settings';
+import { activeMods, changesPlay, hasKeyboard, GAME_MODES, getRecord, HIT_SOUNDS, UI_SOUNDS, recordId, MOD_LIST, prettyKey, resetSettings, saveSettings, settings, TEMPOS, type GameMode, type Quality, type Settings } from '../core/settings';
 import { levelsFor, type SongMeta } from '../songs';
 import { CATEGORIES, categoryOf, LOOKS, themeFor, type Category } from '../themes';
 import type { Gameplay } from '../game/gameplay';
@@ -875,6 +875,19 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
       }
       const hitRow = row(L('Sound', 'Brzmienie'), L('Click to listen', 'Kliknij, żeby posłuchać'), sounds);
       hitRow.classList.add('wide');
+      const clicks = h('div', 'sounds');
+      for (const [id, name] of UI_SOUNDS) {
+        const b = h('button', `sound ${settings.uiSound === id ? 'sel' : ''}`, name);
+        b.addEventListener('click', () => {
+          settings.uiSound = id;
+          commit();
+          audio.sfx.click(); // od razu słychać wybrane brzmienie
+          clicks.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b));
+        });
+        clicks.appendChild(b);
+      }
+      const clickRow = row(L('Menu clicks', 'Klikanie w menu'), L('Click to listen', 'Kliknij, żeby posłuchać'), clicks);
+      clickRow.classList.add('wide');
       pane.append(
         group(L('Volume', 'Głośność'),
           row(L('Master', 'Główna'), '', slider(() => settings.volMaster, (v) => (settings.volMaster = v), 0, 1, 0.01, pct)),
@@ -885,10 +898,11 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
           hitRow,
           row(L('Hit volume', 'Głośność kliknięć'), '', slider(() => settings.volHit, (v) => (settings.volHit = v), 0.1, 2, 0.05, pct)),
         ),
+        group(L('Interface', 'Interfejs'), clickRow),
         group(L('Phone', 'Telefon'),
           row(L('Vibration', 'Wibracje'), L('On hit (Android; not supported on iPhone)', 'Przy trafieniu (Android; iPhone nie obsługuje)'), toggle(() => settings.vibrate, (v) => (settings.vibrate = v))),
         ),
-        resetBtn(['volMaster', 'volMusic', 'volSfx', 'volHit', 'hitsound', 'hitType', 'vibrate']),
+        resetBtn(['volMaster', 'volMusic', 'volSfx', 'volHit', 'hitsound', 'hitType', 'uiSound', 'vibrate']),
       );
     } else if (tab === 3) {
       pane.append(

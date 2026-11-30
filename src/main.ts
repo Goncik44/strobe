@@ -693,8 +693,14 @@ async function boot() {
     hud.judge.className = `judge ${j}`;
     hud.judge.textContent = JUDGE_LABEL[j];
     hud.judge.animate(
-      [{ transform: 'translate(-50%,-50%) scale(1.35)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-62%) scale(1)', opacity: 0 }],
-      { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' },
+      [
+        { transform: 'translate(-50%,-50%) scale(.72)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: 0.16 },
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.32 },
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.66 },
+        { transform: 'translate(-50%,-74%) scale(.96)', opacity: 0 },
+      ],
+      { duration: 620, easing: 'ease-out', fill: 'forwards' },
     );
     if (j === 'miss' || j === 'perfect') hud.early.textContent = '';
     else {
@@ -709,7 +715,7 @@ async function boot() {
       tick.addEventListener('animationend', () => tick.remove());
       if (hud.ebar.childElementCount > 24) hud.ebar.firstElementChild?.nextElementSibling?.remove();
     }
-    hud.combo.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 140, easing: 'ease-out' });
+    hud.combo.animate([{ transform: 'translateY(-5px) scale(1.2)' }, { transform: 'translateY(1px) scale(.97)', offset: 0.55 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
 
   function onLane(lane: number, down: boolean, t: number) {
