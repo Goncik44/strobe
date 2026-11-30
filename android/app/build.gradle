@@ -2,6 +2,8 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'dev.strobe.game'
+    // domyślnie Android pomija w assets foldery zaczynające się od "_" (a tak nazywa się songs/_test)
+    androidResources { ignoreAssetsPattern '!.git:.*' }
     compileSdk 35
     defaultConfig {
         applicationId 'dev.strobe.game'
