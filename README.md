@@ -6,7 +6,7 @@ Przeglądarkowa gra rytmiczna (4 tory, bez postaci): vixa / rawstyle / rave. Pix
 
 **Aplikacje:** [Android (APK)](https://github.com/Goncik44/strobe/releases/latest/download/STROBE.apk) · [Windows, bez instalacji](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-portable.exe) · [Windows, instalator](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-instalator.exe)
 
-Gra jest w środku aplikacji; internet jest potrzebny do wyszukiwania i pobierania utworów. Pliki buduje GitHub Actions (`.github/workflows/release.yml`; przycisk „Run workflow” albo tag `v*`). Programy na Windows nie są podpisane, więc system może pokazać ostrzeżenie SmartScreen.
+Gra jest w środku aplikacji; internet jest potrzebny do wyszukiwania i pobierania utworów. **Aktualizacje:** push na `master` uruchamia GitHub Actions (`.github/workflows/release.yml`), które publikują stronę (potrzebne sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID`) i budują świeże pliki. Zainstalowane aplikacje przy starcie biorą najnowszą grę ze strony, a bez internetu uruchamiają wbudowaną kopię. Ponowna instalacja jest potrzebna tylko po zmianach w `android/` lub `desktop/`. Programy na Windows nie są podpisane, więc system może pokazać ostrzeżenie SmartScreen.
 
 Wgrywanie zmian na serwer: `npm run deploy:pages`. Uruchomienie lokalnie: `npm run dev` → http://localhost:5173.
 

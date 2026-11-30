@@ -9,15 +9,20 @@ import android.view.WindowManager;
 import android.webkit.*;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Scanner;
 
 /**
- * Gra jest w środku aplikacji (assets/web), ale otwiera się pod adresem strony: /api/* (wyszukiwanie
- * i pobieranie) idzie wtedy do prawdziwego serwera bez żadnej zmiany w kodzie gry.
+ * Przy starcie sprawdza stronę: jest internet → gra zawsze w najnowszej wersji ze strony (aktualizacja
+ * bez instalowania APK), brak → kopia wbudowana w aplikację (assets/web). Adres w obu przypadkach ten
+ * sam, więc utwory i rekordy zostają, a /api/* działa bez zmian w kodzie gry.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "strobe-game.pages.dev";
     private static final int PICK = 1;
     private WebView web;
+    private volatile boolean online;
     private ValueCallback<Uri[]> picking;
 
     @Override
@@ -37,7 +42,11 @@ public class MainActivity extends Activity {
                 Uri url = request.getUrl();
                 String path = url.getPath();
                 if (!HOST.equals(url.getHost()) || path == null || path.startsWith("/api/") || path.contains("..")) return null;
-                if (path.equals("/")) path = "/index.html";
+                if (path.equals("/")) {
+                    online = siteUp(); // ten wątek nie jest główny, więc wolno tu czekać na sieć
+                    path = "/index.html";
+                }
+                if (online) return null;
                 try {
                     InputStream in = getAssets().open("web" + path);
                     return new WebResourceResponse(mime(path), "utf-8", in);
@@ -64,6 +73,23 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("https://" + HOST + "/");
+    }
+
+    private static boolean siteUp() {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://" + HOST + "/").openConnection();
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(4000);
+            c.setUseCaches(false);
+            try (Scanner page = new Scanner(c.getInputStream(), "UTF-8").useDelimiter("\\A")) {
+                // nie strona logowania z hotelowego Wi-Fi
+                return c.getResponseCode() == 200 && page.hasNext() && page.next().contains("<title>STROBE</title>");
+            } finally {
+                c.disconnect();
+            }
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private static String mime(String path) {

@@ -11,6 +11,10 @@ Stack: Vite + TypeScript + PixiJS v8 (WebGL, shadery GLSL w src/render/shaders.t
 - Utwory dostarcza użytkownik (pliki audio z YT, sam je pobiera). Beatmapy do utworów w repozytorium układamy RĘCZNIE; analiza audio jest tylko podkładem. Import w grze generuje beatmapę automatycznie na potrzeby danego urządzenia.
 - Edytor beatmap w grze: TODO. Mody: są. Tabele online: brak.
 
+## Aktualizacje (decyzja użytkownika: „sprawdza update przy uruchomieniu, push na git automatyzuje”)
+- Push na `master` → `.github/workflows/release.yml`: publikacja strony + APK i EXE w Releases. Push = publikacja dla wszystkich graczy, więc tylko gdy użytkownik każe.
+- Aplikacje (`android/`, `desktop/`) przy starcie ładują grę ze strony; offline wbudowaną kopię. Zmiany w samych wrapperach wymagają ponownej instalacji.
+
 ## Import muzyki w grze
 - `npm run dev`: plugin `tools/import-plugin.mjs` + yt-dlp. Pobrane utwory zapisuje na dysku w `public/songs/yt-<id>/`.
 - Cloudflare (Pages i Workers): `worker/index.js` obsługuje `/api/search`, `/api/yt`, `/api/audio`, `/api/warm`, `/api/health`. Na Pages ten sam kod leży w `dist-cloud/_worker.js`. Audio pobiera przeglądarka i zapisuje w IndexedDB jako `local-yt-<id>` (bez plików na serwerze). Klient próbuje WebM/Opus, potem MP4/AAC.

@@ -1,4 +1,4 @@
-# Jednorazowo: logowanie do GitHuba, publiczne repo, klucz podpisu APK i start budowania.
+# Jednorazowo: logowanie do GitHuba, publiczne repo, klucze i pierwsze wyslanie kodu (uruchamia budowanie).
 # Uruchom sam: powershell -ExecutionPolicy Bypass -File tools\publikuj.ps1
 Set-Location (Split-Path $PSScriptRoot)
 $gh = 'C:\Program Files\GitHub CLI\gh.exe'
@@ -12,7 +12,6 @@ if ($konto -ne 'Goncik44') { Write-Host "STOP: zalogowane konto to $konto, a mia
 
 git remote get-url origin | Out-Null
 if ($LASTEXITCODE -ne 0) { & $gh repo create strobe --public --source . --remote origin; Test-Ok 'tworzenie repo' }
-git push -u origin HEAD; Test-Ok 'wysylanie kodu'
 
 # Klucz podpisu APK: powstaje raz, kopia zostaje u Ciebie. Bez niego nie zaktualizujesz aplikacji na telefonie.
 $dir = Join-Path $HOME 'strobe-klucz'
@@ -33,6 +32,18 @@ $pass = (Get-Content $passFile -Raw).Trim()
 & $gh secret set KEYSTORE_B64 --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes($store))); Test-Ok 'zapis klucza'
 & $gh secret set KEYSTORE_PASSWORD --body $pass; Test-Ok 'zapis hasla'
 
-& $gh workflow run release.yml; Test-Ok 'start budowania'
+# Automatyczna publikacja strony wymaga tokenu Cloudflare. Tworzysz go i wklejasz Ty; zostaje tylko w sekretach repo.
+if (((& $gh secret list) -join ' ') -notmatch 'CLOUDFLARE_ACCOUNT_ID') {
+  Write-Host "`nToken Cloudflare: https://dash.cloudflare.com/profile/api-tokens -> Create Token -> Custom token,"
+  Write-Host "uprawnienie: Account / Cloudflare Pages / Edit. Ponizej widac tez Account ID:"
+  npx wrangler whoami
+  if ((Read-Host 'Dodac teraz? (t = tak, Enter = pomin)') -eq 't') {
+    & $gh secret set CLOUDFLARE_API_TOKEN; Test-Ok 'zapis tokenu'
+    & $gh secret set CLOUDFLARE_ACCOUNT_ID; Test-Ok 'zapis Account ID'
+  }
+}
+
+# na koncu: dopiero z kompletem sekretow push uruchamia budowanie
+git push -u origin HEAD; Test-Ok 'wysylanie kodu'
 Write-Host "`nGotowe. Budowanie trwa kilka minut: https://github.com/$konto/strobe/actions" -ForegroundColor Green
 Write-Host "Zachowaj folder $dir (klucz do aktualizacji APK) i nikomu go nie wysylaj."
