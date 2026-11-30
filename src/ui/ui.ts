@@ -681,7 +681,6 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
     [L('Game', 'Gra'), L('language, speed, timing', 'język, prędkość, timing'), 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3'],
     [L('Sound', 'Dźwięk'), L('volume, hit sounds', 'głośność, kliknięcia'), 'M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12'],
     [L('Graphics', 'Grafika'), L('quality, effects', 'jakość, efekty'), 'M3 5h18v12H3zM9 21h6M12 17v4'],
-    [L('Mods', 'Mody'), L('change the rules', 'zmień zasady'), 'M13 2L4 14h6l-1 8 9-12h-6z'],
   ];
   let tab = 0;
   s.el.innerHTML = `
@@ -904,7 +903,7 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
         ),
         resetBtn(['volMaster', 'volMusic', 'volSfx', 'volHit', 'hitsound', 'hitType', 'uiSound', 'vibrate']),
       );
-    } else if (tab === 3) {
+    } else {
       pane.append(
         group(L('Performance', 'Wydajność'),
           row(L('Quality', 'Jakość'), L('Bloom, resolution, particles', 'Bloom, rozdzielczość, cząsteczki'), seg<Quality>([['low', L('LOW', 'NISKA')], ['medium', L('MEDIUM', 'ŚREDNIA')], ['high', L('HIGH', 'WYSOKA')], ['ultra', 'ULTRA']], () => settings.quality, (v) => (settings.quality = v))),
@@ -926,8 +925,6 @@ export function buildSettings(parent: H, cb: { fullscreen(): void; diagnose(): v
         ),
         resetBtn(['vsync', 'autoQuality', 'quality', 'bgDim', 'laneOpacity', 'shake', 'flash', 'showFps', 'extraFx', 'sidePanels']),
       );
-    } else {
-      pane.appendChild(modPanel(cb.changed));
     }
     hoverSfx(pane);
   }
