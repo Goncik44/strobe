@@ -170,3 +170,106 @@ html #pause .pausebox .navbtn.sel, html #pause .pausebox .navbtn:hover { backgro
   html #select .diffs .diff .dm i { height: calc(3px + (var(--d) * 6 + var(--k)) * .75px); }
 }
 @media (prefers-reduced-motion: reduce) { #mgla i { animation: none; } html .screen, html .screen.on, html .screen.off { transform: none; } }
+
+/* ================= czytelność: tło gaśnie tam, gdzie się czyta ================= */
+html #select::before, html #settings::before, html #results::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, #05060ff0, #05060fc9 55%, #05060fe0);
+}
+html body:not(.playing) #mgla { opacity: .6; }
+html #select .song { opacity: .86; }
+html #select .song .a, html #select .song .g { color: #c6c6d6; }
+html #select .song .g b { color: #fff; }
+html #select .song .num { display: none; }
+html #select .flabel, html #select .art, html #select .hint, html #select .cat, html .screen .back { color: #c6c6d6; }
+html #select .cat.on { color: #fff; }
+html #select .dpanel .record { color: #c6c6d6; }
+html #select .hint kbd { color: #fff; }
+html #select .yt input::placeholder { color: #a9a9bd; }
+html #select .diffs .diff .dn { color: #d4d4e2; }
+html #select .diffs .diff b { color: #e4e4ee; }
+html #select .diffs .diff .dm i, html #select .diffs .diff .dm i.lit { opacity: .62; }
+html #select .diffs .diff.sel .dm i { opacity: 1; }
+html #select .gmode, html #select .dpanel .gmode { color: #b9b9cc; }
+
+/* w grze: ciemna poduszka pod napisami w rogach */
+html #hud .hud::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(46vmax 26vmax at 0 0, #05060fe8, transparent 70%), radial-gradient(46vmax 30vmax at 100% 0, #05060fe8, transparent 70%); }
+html #hud .songtag { opacity: 1; border-left-width: 5px; border-left-color: #fff; }
+html #hud .songtag b { color: #fff; text-shadow: 0 2px 12px #000, 0 0 22px var(--mgla); }
+html #hud .songtag .label { color: #e4e4ee; font-size: 14px; text-shadow: 0 1px 8px #000; }
+html #hud .chip { font-size: 13px; }
+html #hud .scoreblock .ac { color: #e4e4ee; text-shadow: 0 1px 8px #000; }
+
+/* w powtórce panele z klikami i timingiem są potrzebne */
+html #hud .hud.replay .side { display: block !important; opacity: 1; }
+html #hud .hud.replay .side[hidden] { display: none !important; }
+
+/* ================= czcionka: łagodniejsza, bez „terminalowych” podpisów ================= */
+html:root { --display: 'Sofia Sans Condensed', 'Barlow Condensed', sans-serif; --mono: 'Sofia Sans', system-ui, sans-serif; --sprezyna: linear(0, .36 9%, .75 18%, .98 28%, 1.06 38%, 1.045 48%, 1.008 62%, .996 76%, 1); }
+html body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html #ui .label, html #hud .label, html #ui .hint, html #ui .mfoot { letter-spacing: .1em; font-weight: 600; }
+
+/* ================= długie tytuły: dwie całe linie, nic nie jest ucięte w pół ================= */
+html #select .detail .shead, html #select .detail .big { flex: none; }
+html #select .detail .big { font-size: clamp(34px, min(4.2vw, 7.4vh), 78px); line-height: 1.02; padding-bottom: .04em; -webkit-line-clamp: 2; text-wrap: balance; }
+
+/* ================= zaokrąglenia ================= */
+html #select .yt input { border: 1px solid #ffffff2e; border-radius: 99px; padding-inline: 22px; background: #ffffff0d; }
+html #select .yt input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mgla) 30%, transparent); }
+html #select .ytbtn, html #select .filebtn, html #select .cat, html .screen .back, html .pill, html .sound, html .keybtn, html kbd { border-radius: 99px; }
+html #select .cta, html #select .dpanel .actions .cta, html #select #go, html .res .cta, html #results .cta, html #results .cta.ghost { border-radius: 99px; clip-path: none; }
+html #select .dpanel .actions .pill { border-radius: 50%; }
+html #select .gmodes { border: 0; gap: 4px; padding: 5px; border-radius: 99px; background: #ffffff0f; }
+html #select .gmode, html #select .dpanel .gmode { border-radius: 99px; }
+html #select .gmode > .soczewka { border: 0; border-radius: 99px; background: color-mix(in srgb, var(--mgla) 72%, #ffffff14); box-shadow: 0 8px 26px -8px var(--mgla); }
+html #select .diffs { border: 0; padding: 6px; border-radius: 28px; background: #ffffff0a; }
+html #select .diffs .diff > .soczewka { inset: -2px 1px 0; border: 0; border-radius: 22px; box-shadow: 0 12px 32px -10px var(--lc), inset 0 1px 0 #ffffff40; }
+html #select .diffs .diff .dm { padding: 0 6px 6px; }
+html #select .diffs .diff .dm i, html #select .diffs .diff .dm i.lit { border-radius: 99px; }
+html #select .dpanel .modbtn, html #select .dpanel .modbtn:hover { border: 0; border-radius: 99px; background: #ffffff0f; padding-inline: 22px; }
+html #select .dpanel .modbtn:hover { background: #ffffff1d; }
+html #select .song > .soczewka { inset: -4px 0 -4px -18px; border-radius: 26px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 46%, transparent), color-mix(in srgb, var(--lc) 10%, transparent) 70%, transparent); }
+html #select .song > .soczewka::after { left: 12px; width: 4px; top: 20px; bottom: 20px; }
+html #select .song { padding-left: 16px; }
+html #settings .tab > .soczewka { border: 0; border-radius: 99px; }
+html #settings .seg, html #settings .seg button, html #settings .keycol, html .askbox, html .toast, html .ctile, html .modcard, html .hit, html .hit img { border-radius: 20px; }
+html #settings .seg button { border-radius: 99px; }
+html #pause .pausebox .navbtn { border-radius: 99px; }
+html .rp-time, html .rp-lanes { border-radius: 20px; }
+html #hud .songtag { border-left: 0; padding: 14px 24px 14px 22px; border-radius: 26px; background: linear-gradient(135deg, #05060fd9, #05060f66); box-shadow: inset 4px 0 0 #fff, 0 14px 40px -18px var(--mgla); }
+
+/* ================= ruch: sprężyście, wszystko reaguje na dotyk ================= */
+html .screen { transform: translateY(40px) scale(.955); transition: opacity .45s var(--gladko), transform .95s var(--sprezyna), visibility 0s; }
+html .screen.on { transform: none; }
+html .screen.off { transform: scale(1.05); transition: opacity .32s var(--gladko), transform .5s var(--gladko), visibility 0s linear .5s; }
+@keyframes wplyw { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+html .screen.on .panel-head, html .screen.on .yt, html .screen.on .filerow, html .screen.on .song,
+html #select.screen.on .detail.swap > *, html #settings.screen.on .row, html #settings.screen.on .keycol, html #settings.screen.on .tab,
+html #pause.screen.on .pausebox > *, html #pause.screen.on .navbtn, html #results.screen.on .res > * { animation: wplyw .9s var(--sprezyna) backwards; }
+html #select.screen.on .detail.swap .big { animation: tytul .8s var(--gladko) backwards; }
+@keyframes tytul { from { opacity: 0; transform: translateX(34px); clip-path: inset(-20% 100% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
+html #select .diffs .diff.sel b { animation: puchnie .7s var(--sprezyna) backwards; transform: scale(1.4); }
+@keyframes puchnie { from { transform: scale(1); } to { transform: scale(1.4); } }
+html #ui button { transition-timing-function: var(--gladko); }
+html #ui button:active, html #hud button:active { scale: .94; }
+html #select .cat, html .screen .back, html #select .filebtn, html #select .ytbtn, html .pill, html #results .cta { transition: scale .45s var(--sprezyna), background-color .35s, color .35s, box-shadow .45s; }
+html #select .cat:hover, html .screen .back:hover, html #select .filebtn:hover, html #select .ytbtn:hover, html #results .cta:hover, html .pill:hover { scale: 1.06; }
+html #select #go, html #select .dpanel .actions .cta { transition: scale .5s var(--sprezyna), box-shadow .45s var(--gladko), letter-spacing .5s var(--sprezyna); }
+html #select #go:hover, html #select .dpanel .actions .cta:hover { scale: 1.03; transform: none; }
+html #select .song { transition: opacity .45s var(--gladko), transform .8s var(--sprezyna), scale .4s var(--sprezyna); }
+html #menu .mbtn { border-radius: 26px; transition: scale .5s var(--sprezyna), background-color .35s var(--gladko), box-shadow .45s; }
+html #menu .mbtn:hover { scale: 1.025; }
+html #results.screen.on .rank { animation: ranga 1.1s var(--sprezyna) backwards; }
+@keyframes ranga { from { opacity: 0; transform: scale(2.2); filter: blur(24px); } }
+@media (prefers-reduced-motion: reduce) { html #ui *, html #hud * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+
+/* powtórka: większe, czytelne liczby */
+html .rp-lanes { font-size: 17px; padding: 12px 18px; }
+html .rp-lanes th { font-size: 13px; }
+html .rp-lanes td, html .rp-lanes th { padding: 5px 7px; }
+html .rp-time { padding: 14px 18px; }
+html .rp-time figcaption { font-size: 13px; color: #e4e4ee; }
+html .rp-time canvas { height: 96px; }
+html .rp-badge span { font-size: 14px; }
+html #hud .hud.replay .side { filter: brightness(1.6) drop-shadow(0 1px 4px #000); }

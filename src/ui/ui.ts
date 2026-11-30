@@ -941,7 +941,7 @@ export function buildPause(parent: H, cb: { resume(): void; retry(): void; quit(
   });
 }
 
-export function buildResults(parent: H, cb: { retry(): void; back(): void }) {
+export function buildResults(parent: H, cb: { retry(): void; replay(): void; back(): void }) {
   const s = new Screen('results', parent);
   /** Gdy gracz trafia stale za wcześnie/za późno (opóźnienie sprzętu), jednym przyciskiem poprawia offset. */
   function suggestOffset(g: Gameplay) {
@@ -981,10 +981,11 @@ export function buildResults(parent: H, cb: { retry(): void; back(): void }) {
           ${stats.length ? `<div class="counts train">${stats.map(([k, v]) => `<div><span class="label">${k}</span><b>${v}</b></div>`).join('')}</div>` : ''}
           <div class="chartbox"><canvas id="rchart" width="900" height="90"></canvas></div>
           <div class="lag" id="rlag" hidden></div>
-          <div class="btns"><button class="cta" id="rr">${L('RETRY', 'PONÓW')}</button><button class="cta ghost" id="rb">${L('SONG SELECT', 'WYBÓR UTWORU')}</button></div>
+          <div class="btns"><button class="cta" id="rr">${L('RETRY', 'PONÓW')}</button><button class="cta ghost" id="rp">${L('REPLAY', 'POWTÓRKA')}</button><button class="cta ghost" id="rb">${L('SONG SELECT', 'WYBÓR UTWORU')}</button></div>
         </div>
       </div>`;
     s.el.querySelector('#rr')!.addEventListener('click', () => { audio.sfx.click(); cb.retry(); });
+    s.el.querySelector('#rp')!.addEventListener('click', () => { audio.sfx.click(); cb.replay(); });
     s.el.querySelector('#rb')!.addEventListener('click', () => { audio.sfx.back(); cb.back(); });
     hoverSfx(s.el);
     // hit distribution chart

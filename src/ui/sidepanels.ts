@@ -26,13 +26,14 @@ export function sidePanels(host: HTMLElement) {
   let total = 0;
   let current: Gameplay | null = null;
 
-  input.on((lane, down) => {
+  const press = (lane: number, down: boolean) => {
     const now = performance.now() / 1000;
     if (down) {
       presses.push({ lane, from: now, to: Infinity });
       total++;
     } else for (const p of presses) if (p.lane === lane && p.to === Infinity) p.to = now;
-  });
+  };
+  input.on(press);
 
   /** Płótno w rozdzielczości ekranu; zwraca kontekst w pikselach CSS. */
   function prepare(c: HTMLCanvasElement, w: number, h: number) {
@@ -115,10 +116,12 @@ export function sidePanels(host: HTMLElement) {
   }
 
   return {
+    /** kliknięcie z powtórki (przy graniu przychodzą same z `input`) */
+    press,
     /** Co klatkę w trakcie gry; `game` = null chowa panele. */
-    draw(game: Gameplay | null, fieldW: number, colors: number[]) {
+    draw(game: Gameplay | null, fieldW: number, colors: number[], always = false) {
       const room = (innerWidth - fieldW) / 2 - 110;
-      const on = settings.sidePanels && !!game && room >= 130 && matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const on = (always || settings.sidePanels) && !!game && room >= 130 && matchMedia('(hover: hover) and (pointer: fine)').matches;
       left.hidden = right.hidden = !on;
       host.classList.toggle('sides', on);
       if (!on) return;

@@ -1,12 +1,15 @@
 import { burst, flyToMenu, initMotion } from './ui/motion';
 import { sidePanels } from './ui/sidepanels';
+import { replayView } from './ui/replayview';
+import { feed, type Action, type Input, type Mark } from './game/replay';
+import type { Spot } from './game/circles';
 import { detectOnsets, onBeat, type Onset } from './analysis/onsets';
 import { L, lang, LOCALE } from './i18n';
 import './ui/style.css';
 import { audio } from './audio/engine';
 import { DIFFICULTIES, MAX_SONG_SECONDS, MIN_SONG_SECONDS, TITLE, WINDOWS, type Difficulty } from './config';
 import { input } from './core/input';
-import { activeMods, changesPlay, GAME_MODES, getRecord, recordId, offsetWasReset, onSettings, saveSettings, settings, submitRecord, type GameMode } from './core/settings';
+import { activeMods, changesPlay, GAME_MODES, getRecord, recordId, offsetWasReset, onSettings, prettyKey, saveSettings, settings, submitRecord, type GameMode, type Mods } from './core/settings';
 import { clamp, damp, updateTweens, smoothClock } from './core/tween';
 import { describe, runDiagnostics } from './diag';
 import { CIRCLE_LENIENCY, circleNotes, layoutSpots, swaySpots } from './game/circles';
@@ -141,6 +144,14 @@ async function boot() {
   input.laneAtX = (x, y) => stage.playfield.laneAtX(x, y);
   input.on(onLane);
   const side = sidePanels(hud.el);
+  // zapis ostatniej gry (tylko w pamięci) i stan jej odtwarzania
+  let tape: { mods: Mods; spots: Spot[]; offsetMs: number; inputs: Input[]; marks: Mark[] } | null = null;
+  let replaying = false;
+  let tapeAt = 0;
+  const view = replayView(hud.el);
+  const offsetNow = () => (replaying && tape ? tape.offsetMs : settings.offsetMs);
+  let updatedAt = 0;
+  const record = (a: Action) => tape?.inputs.push({ ...a, u: updatedAt });
 
   let serverMode: ServerMode = 'off';
   const [detected, loaded] = await Promise.all([
@@ -386,8 +397,13 @@ async function boot() {
       }
     },
   });
-  const pause = buildPause(ui, { resume: () => resume(), retry: () => retry(), quit: () => quitToSelect() });
-  const results = buildResults(ui, { retry: () => retry(), back: () => quitToSelect() });
+  // w powtórce „od nowa” zaczyna powtórkę, a „wyjdź” wraca do wyniku
+  const pause = buildPause(ui, { resume: () => resume(), retry: () => retry(), quit: () => (replaying ? backToResults() : quitToSelect()) });
+  const results = buildResults(ui, {
+    retry: () => { replaying = false; retry(); },
+    replay: () => { replaying = true; retry(); },
+    back: () => quitToSelect(),
+  });
 
   const screens = { menu, select, settings: setScreen, pause, results };
   function show(which: keyof typeof screens | null) {
@@ -484,7 +500,7 @@ async function boot() {
     const d = diff as Difficulty;
     const notes = gm === 'circles' ? circleNotes(song.chart, d, onsets) : notesFor(song.chart, d, onsets);
     // kółka nie mają torów, więc mody 5/6 linii ich nie dotyczą (i nie kasują rekordu)
-    const modsNow = { ...settings.mods, ...(gm === 'circles' ? { lanes5: false, lanes6: false } : {}) };
+    const modsNow = replaying && tape ? tape.mods : { ...settings.mods, ...(gm === 'circles' ? { lanes5: false, lanes6: false } : {}) };
     input.releaseAll();
     holds.clear();
     game = new Gameplay(notes, modsNow, 1337, diff, touchDevice);
@@ -496,15 +512,23 @@ async function boot() {
     stage.playfield.bind(gm === 'tiles' ? game : null);
     const circles = gm === 'circles';
     // układ „bujany” w rytm; mod „Losowo” = rozrzut do treningu celności, inny co grę
-    const spots = !circles ? [] : modsNow.random ? layoutSpots(game.notes, 1 + Math.floor(Math.random() * 1e6)) : swaySpots(game.notes, 60 / song.meta.bpm, touchDevice ? 0.36 : 0.27);
+    const spots = replaying && tape ? tape.spots : !circles ? [] : modsNow.random ? layoutSpots(game.notes, 1 + Math.floor(Math.random() * 1e6)) : swaySpots(game.notes, 60 / song.meta.bpm, touchDevice ? 0.36 : 0.27);
     stage.circles.bind(circles ? game : null, spots, diff);
     stage.circles.setTheme(themeFor(categoryOf(song.meta)));
     train.err = [];
     train.aim = [];
     trainer.textContent = '';
     trainer.hidden = !circles || touchDevice;
-    input.point = circles ? onPoint : null;
-    input.hover = circles ? (x, y) => stage.circles.trail(x, y) : null;
+    input.point = circles && !replaying ? onPoint : null;
+    input.hover = circles && !replaying ? (x, y) => stage.circles.trail(x, y) : null;
+    if (!replaying) tape = { mods: { ...modsNow }, spots, offsetMs: settings.offsetMs, inputs: [], marks: [] };
+    tapeAt = 0;
+    updatedAt = -10;
+    hud.el.classList.toggle('replay', replaying);
+    if (replaying) {
+      const keys = game.lanes === 5 ? settings.keys5 : game.lanes === 6 ? settings.keys6 : settings.keys.map((k) => k[0] || k[1]);
+      view.show(tape!.marks, circles ? [] : keys.map((k) => prettyKey(k || '')), song.buffer.duration);
+    }
     hud.el.classList.toggle('circles', gm !== 'tiles');
     hud.howto.innerHTML = gm === 'circles' ? `${touchDevice ? L('Tap', 'Stuknij') : L('Click (mouse, Z or X)', 'Kliknij (mysz, Z lub X)')}${L(' when the <b>ring</b> meets the circle', ', gdy <b>pierścień</b> dojdzie do koła')}` : L('Hit when the <b>tile mark</b> touches the line', 'Klikaj, gdy <b>kreska kafelka</b> dotknie linii');
     const look = categoryOf(song.meta);
@@ -514,7 +538,7 @@ async function boot() {
     stage.playfield.applyScroll();
     stage.setIntensity(0.3);
     stage.showPlayfield(true);
-    input.enabled = true;
+    input.enabled = !replaying;
     document.body.classList.add('playing');
     const mods = activeMods(game.mods);
     // krótko, żeby nie zasłaniać planszy na telefonie
@@ -558,6 +582,7 @@ async function boot() {
     const circles = stage.field !== 'tiles';
     const board = stage.circles;
     g.onJudge = (e) => {
+      if (!replaying) tape?.marks.push({ t: e.note.t, lane: e.lane, err: e.judge === 'miss' ? 0 : e.err, judge: e.judge });
       if (circles) board.hit(e.note, e.judge);
       else stage.playfield.hit(e.lane, e.judge, e.note);
       if (e.judge === 'miss') {
@@ -578,6 +603,7 @@ async function boot() {
       }
     };
     g.onGhost = (lane) => {
+      if (!replaying) tape?.marks.push({ t: tape.inputs.at(-1)?.t ?? 0, lane, err: 0, judge: 'ghost' });
       if (!circles) stage.playfield.hit(lane, 'miss');
       audio.sfx.miss();
       vibrate(20);
@@ -684,10 +710,11 @@ async function boot() {
   }
 
   function onLane(lane: number, down: boolean, t: number) {
-    if (!game || (mode !== 'play' && mode !== 'count')) return;
+    if (!game || replaying || (mode !== 'play' && mode !== 'count')) return;
     stage.playfield.setPressed(lane, down);
     if (mode === 'count') return;
     const gt = t - (settings.offsetMs / 1000) * audio.rate;
+    record({ k: down ? 'down' : 'up', t: gt, lane });
     if (down) game.press(lane, gt);
     else game.release(lane, gt);
   }
@@ -700,12 +727,21 @@ async function boot() {
     if (!down) {
       const held = holds.get(id);
       holds.delete(id);
-      if (held) game.releaseNote(held, gt);
+      if (held) {
+        record({ k: 'untap', t: gt, note: game.notes.indexOf(held) });
+        game.releaseNote(held, gt);
+      }
       return;
     }
     const found = stage.circles.pick(x, y, gt, touchDevice);
     // najpierw najstarszy; jeśli już go nie da się trafić, nie może zasłaniać następnego
-    const hit = found.find((f) => game!.tapNote(f.note, gt));
+    const hit = found.find((f) => {
+      // zapis przed wywołaniem: ocena (i ewentualna porażka) dzieje się w środku `tapNote`
+      record({ k: 'tap', t: gt, note: game!.notes.indexOf(f.note) });
+      const ok = game!.tapNote(f.note, gt);
+      if (!ok) tape?.inputs.pop();
+      return ok;
+    });
     if (hit) {
       if (hit.note.holding) holds.set(id, hit.note);
       const err = ((gt - hit.note.t) / audio.rate) * 1000;
@@ -717,6 +753,7 @@ async function boot() {
     // trafiony w koło, tylko przed czasem: pierwszy raz bez kary
     if (found.length && stage.circles.tooEarly(found[0].note)) return;
     const before = game.ghosts;
+    record({ k: 'empty', t: gt, x, y });
     game.emptyTap(gt);
     if (game && game.ghosts > before) stage.circles.emptyTap(x, y);
   }
@@ -768,7 +805,7 @@ async function boot() {
     countdownBeat = 0.6;
     countdownLast = -1;
     mode = 'count';
-    input.enabled = true;
+    input.enabled = !replaying;
     document.body.classList.add('playing');
   }
   function retry() {
@@ -779,8 +816,21 @@ async function boot() {
     pause.hide();
     begin();
   }
+  /** Koniec powtórki: z powrotem ten sam ekran wyniku (rekord się nie zapisuje). */
+  function backToResults() {
+    mode = 'results';
+    input.enabled = false;
+    audio.stop();
+    pause.hide();
+    hud.el.classList.remove('on');
+    stage.showPlayfield(false);
+    document.body.classList.remove('playing');
+    stage.setIntensity(0.4);
+    results.show();
+  }
   function quitToSelect() {
     clearTimeout(resultTimer);
+    replaying = false;
     audio.stop();
     game = null;
     stage.playfield.bind(null);
@@ -797,6 +847,11 @@ async function boot() {
     if (mode === 'results' || !game || !cur) return;
     mode = 'results';
     input.enabled = false;
+    if (replaying) {
+      clearTimeout(resultTimer);
+      resultTimer = window.setTimeout(backToResults, failed ? 1400 : 900);
+      return;
+    }
     const g = game;
     const { song, diff, gm } = cur;
     const key = recordId(song.meta.id, gm);
@@ -887,7 +942,7 @@ async function boot() {
     }
 
     if ((mode === 'count' || mode === 'play') && cur && game) {
-      t = audio.time() - (settings.offsetMs / 1000) * audio.rate;
+      t = audio.time() - (offsetNow() / 1000) * audio.rate;
       const meta = cur.song.meta;
       const spb = 60 / meta.bpm;
       // beat envelope locked to the song grid
@@ -919,7 +974,15 @@ async function boot() {
         }
       }
       if (mode === 'play') {
-        game.update(t);
+        if (replaying && tape) {
+          tapeAt = feed(game, tape.inputs, tapeAt, t, (e) => {
+            if (e.k === 'down' || e.k === 'up') {
+              stage.playfield.setPressed(e.lane, e.k === 'down');
+              side.press(e.lane, e.k === 'down');
+            } else if (e.k === 'empty' && stage.field === 'circles') stage.circles.emptyTap(e.x, e.y);
+          });
+          view.update(t);
+        } else game.update((updatedAt = t));
         shownMult = game.mult;
         setText(hud.multText, game.mult > 1 ? `×${game.mult}` : '');
         setStyle(hud.multBar, 'transform', `scaleX(${game.multProgress.toFixed(2)})`);
@@ -970,7 +1033,7 @@ async function boot() {
     }
     // szerokość planszy (4, 5 albo 6 torów) dla paska życia i paneli bocznych
     if (game) setDom(hud.el, 'fw', `${stage.playfield.fieldW}px`, (v) => hud.el.style.setProperty('--fw', v));
-    side.draw((mode === 'count' || mode === 'play') && cur?.gm === 'tiles' ? game : null, stage.playfield.fieldW, stage.playfield.colors);
+    side.draw((mode === 'count' || mode === 'play') && cur?.gm === 'tiles' ? game : null, stage.playfield.fieldW, stage.playfield.colors, replaying);
     stage.update(dt, diagClock ? { bass: 0.8, mid: 0.5, high: 0.4 } : music, beatVal);
     // test urządzenia ma własny zegar; w grze rysujemy wygładzonym
     stage.render(dt, !diagClock && mode === 'play' ? drawTime(t, dt, audio.rate) : t);

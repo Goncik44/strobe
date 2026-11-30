@@ -32,7 +32,7 @@ function przesun(nazwa, wybrany) {
       { transform: `translate(${przed.x - teraz.x}px, ${przed.y - teraz.y}px) scale(${przed.w / teraz.w}, ${przed.h / teraz.h})`, '--lc': przed.kolor },
       { transform: 'none', '--lc': teraz.kolor },
     ],
-    { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    { duration: 750, easing: getComputedStyle(document.documentElement).getPropertyValue('--sprezyna').trim() || 'ease-out' },
   );
 }
 

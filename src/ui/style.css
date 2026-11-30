@@ -1429,3 +1429,23 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 }
 /* telefon: pasek życia pod ramkami, nie pod ich dolną krawędzią */
 @media (max-width: 700px), (max-aspect-ratio: 3/4) { #hud .health { top: calc(var(--sat) + 84px); } }
+
+/* ---------- powtórka ---------- */
+.rp { display: none; }
+#hud .hud.replay .rp { display: block; }
+#hud .hud.replay .howto { display: none; }
+.rp-badge { position: absolute; left: 50%; top: calc(var(--sat, 0px) + 78px); transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.rp-badge b { display: inline-block; padding: 4px 18px; border-radius: 99px; background: #fff; color: #07070d; font-weight: 900; font-size: 20px; letter-spacing: .3em; }
+.rp-badge span { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: #e4e4ee; text-shadow: 0 1px 6px #000; }
+.rp-time, .rp-lanes { position: absolute; width: min(430px, calc(50% - var(--fw) / 2 - 48px)); background: rgba(5, 6, 15, .82); border-radius: 12px; font-family: var(--mono); color: #ececf2; }
+.rp-time { left: 20px; bottom: 20px; margin: 0; padding: 10px 12px; }
+.rp-time figcaption { font-size: 10px; color: #b9b9cc; margin-bottom: 6px; }
+.rp-time canvas { display: block; width: 100%; height: 78px; }
+.rp-lanes { right: 20px; bottom: 96px; padding: 6px 10px; border-collapse: collapse; font-size: 12px; text-align: right; }
+.rp-lanes th { font-weight: 400; font-size: 10px; color: #b9b9cc; padding: 3px 4px; }
+.rp-lanes td { padding: 3px 4px; font-variant-numeric: tabular-nums; }
+.rp-lanes th:first-child, .rp-lanes td:first-child { text-align: left; font-weight: 700; }
+@media (max-width: 1000px) {
+  .rp-lanes { display: none; }
+  .rp-time { left: 10px; right: 10px; width: auto; top: calc(var(--sat, 0px) + 140px); bottom: auto; }
+}
