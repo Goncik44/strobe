@@ -669,3 +669,27 @@ html #select .diffs .diff > .soczewka, html #select .diffs .diff.demon > .soczew
 html #select .diffs .diff.sel b { transform: scale(1.26); animation-name: puchnie-pasek; }
 @keyframes puchnie-pasek { from { transform: scale(1); } to { transform: scale(1.26); } }
 html #select .diffs .diff .dm { padding: 0 8px 8px; box-sizing: border-box; overflow: hidden; }
+
+/* ================= telefon: nic pod paskiem stanu, nic uciętego u dołu ================= */
+html #hud .songtag { top: calc(var(--sat) + 20px); }
+html #hud .scoreblock { top: calc(var(--sat) + 18px); }
+html.tall, html.tall body { height: var(--app-h); min-height: var(--app-h); }
+html.tall #stage, html.tall #hud, html.tall #ui, html.tall #ui::before, html.tall #mgla, html.tall #loading,
+html.tall .songload, html.tall .ask, html.tall .diag, html.tall .rotate { bottom: auto; height: var(--app-h); }
+
+/* wynik: mieści się w jednym ekranie, a przyciski są zawsze widoczne */
+@media (max-width: 700px), (max-aspect-ratio: 3/4) {
+  html #results .rank { font-size: clamp(64px, 12vh, 130px); }
+  html #results .res h2 { font-size: clamp(22px, 3.4vh, 32px); -webkit-line-clamp: 2; }
+  html #results .res .sub { margin-bottom: clamp(6px, 1.4vh, 18px); }
+  html #results .res .big { font-size: clamp(40px, 6.6vh, 68px); }
+  html #results .counts { margin: clamp(8px, 1.4vh, 16px) 0; }
+  html #results .counts b { font-size: clamp(22px, 3.2vh, 30px); }
+  html #results .chartbox { margin-bottom: 10px; padding-block: 4px; }
+  html #results .chartbox canvas { height: clamp(40px, 7vh, 90px); }
+  html #results .lag { flex-wrap: nowrap; margin: 0 0 10px; padding: 8px 10px; gap: 10px; font-size: 11px; line-height: 1.45; }
+  html #results .lag[hidden] { display: none; }
+  html #results .lag .pill { flex: none; }
+  html #results .btns { position: sticky; bottom: calc(-1 * (var(--sab) + 12px)); z-index: 2; padding: 10px 0 calc(var(--sab) + 12px); margin-bottom: calc(-1 * (var(--sab) + 12px)); background: linear-gradient(transparent, #05060ff2 18%); }
+  html #results .btns .cta { min-height: 48px; padding-block: 10px; }
+}

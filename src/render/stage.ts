@@ -68,7 +68,7 @@ export class Stage {
   async init(host: HTMLElement) {
     this.app = new Application();
     await this.app.init({
-      resizeTo: window,
+      resizeTo: host, // nie window: na iOS ze skrótu scena bywa wyższa niż okno (viewport.ts)
       // telefon: bez antyaliasingu — przy gęstych ekranach go nie widać, a kosztuje klatki
       antialias: !matchMedia('(pointer: coarse)').matches,
       backgroundColor: 0x050507,
@@ -199,7 +199,7 @@ export class Stage {
     const res = q === 'low' ? 1 : q === 'medium' ? Math.min(dpr, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.25) : q === 'high' ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
     if (this.app.renderer.resolution !== res) {
       this.app.renderer.resolution = res;
-      this.app.renderer.resize(window.innerWidth, window.innerHeight);
+      this.app.renderer.resize(this.app.canvas.parentElement!.clientWidth, this.app.canvas.parentElement!.clientHeight);
     }
     this.bgFilter.resolution = q === 'low' || q === 'medium' ? 0.5 : q === 'high' ? 0.75 : 1;
     this.quality = q;
@@ -225,8 +225,7 @@ export class Stage {
   }
 
   resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { clientWidth: w, clientHeight: h } = this.app.canvas.parentElement!;
     this.w = w;
     this.h = h;
     this.bg.width = this.dim.width = w;

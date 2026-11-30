@@ -10,6 +10,7 @@ import './ui/look';
 import { audio } from './audio/engine';
 import { DIFFICULTIES, MAX_SONG_SECONDS, MIN_SONG_SECONDS, TITLE, WINDOWS, type Difficulty } from './config';
 import { input } from './core/input';
+import { fitIosScreen } from './core/viewport';
 import { activeMods, changesPlay, GAME_MODES, getRecord, recordId, offsetWasReset, onSettings, prettyKey, saveSettings, settings, submitRecord, type GameMode, type Mods } from './core/settings';
 import { clamp, damp, updateTweens, smoothClock } from './core/tween';
 import { describe, runDiagnostics } from './diag';
@@ -155,6 +156,7 @@ async function boot() {
     }
   };
   progress(0.25);
+  fitIosScreen(); // przed sceną: od tego zależy jej wysokość
   await stage.init(document.getElementById('stage')!);
   stage.setVsync(settings.vsync);
   progress(0.55);
