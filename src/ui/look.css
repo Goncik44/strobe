@@ -560,3 +560,18 @@ html #hud .hud.circles .reward { top: 15%; scale: .6; }
 }
 /* bardzo niski telefon: baner nagrody niżej, żeby nie dotykał licznika combo */
 @media (max-width: 900px) and (max-height: 620px) { html #hud .reward { top: 42%; } }
+
+/* ================= równe wyśrodkowanie rozstrzelonych napisów =================
+   `letter-spacing` dodaje odstęp także PO ostatniej literze, więc napis wyglądał na przesunięty w lewo.
+   Taki sam odstęp przed pierwszą (`text-indent`) to wyrównuje. */
+html #select #go, html #select .dpanel .actions .cta { text-indent: .2em; }
+html #results .cta:not(.ghost) { text-indent: .22em; }
+html #results .cta.ghost, html #select .ytbtn, html .pill { text-indent: .16em; }
+html #results #rr { text-indent: .22em; }
+html #hud .judge { text-indent: .42em; }
+html #hud .early { text-indent: .4em; }
+html #hud #hcl { text-indent: .5em; }
+@media (max-width: 900px) {
+  html #hud .judge { text-indent: .24em; }
+  html #hud #hcl { display: block; text-align: center; }
+}

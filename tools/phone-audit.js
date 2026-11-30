@@ -105,3 +105,29 @@ window.menuSizes = async function menuSizes(sizes) {
   }
   return out;
 };
+
+// Napisy wyśrodkowane: o ile px litery (bez odstępu po ostatniej) są przesunięte względem środka ekranu lub przycisku.
+window.centering = function centering(root) {
+  const out = [];
+  for (const e of document.querySelectorAll(`${root}, ${root} *`)) {
+    const node = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!node || !e.offsetWidth) continue;
+    const s = getComputedStyle(e);
+    if (+s.opacity === 0 || s.visibility === 'hidden') continue;
+    const box = e.closest('button') ?? e;
+    const bs = getComputedStyle(box);
+    const wide = box.getBoundingClientRect();
+    const centred = s.textAlign === 'center' || bs.justifyContent === 'center' || (box.tagName === 'BUTTON' && bs.justifyContent === 'normal' && s.textAlign !== 'left');
+    if (!centred || box.querySelectorAll('svg, em, b, small').length > (box === e ? 0 : 1)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rects = range.getClientRects();
+    if (rects.length !== 1) continue;
+    const ls = parseFloat(s.letterSpacing) || 0;
+    const mid = (rects[0].left + rects[0].right - ls) / 2;
+    const target = (wide.left + wide.right) / 2;
+    const off = Math.round((mid - target) * 10) / 10;
+    if (Math.abs(off) >= 1.5 && Math.abs(off) < 40) out.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).trim().split(/\s+/)[0] || ''} „${node.textContent.trim().slice(0, 18)}” ${off}px (odstęp ${ls})`);
+  }
+  return [...new Set(out)];
+};
