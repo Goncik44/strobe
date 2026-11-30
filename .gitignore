@@ -34,3 +34,4 @@ android/.gradle/
 
 # notatki robocze
 CLAUDE.md
+.claude/
