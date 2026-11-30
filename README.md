@@ -4,6 +4,10 @@ Przeglądarkowa gra rytmiczna (4 tory, bez postaci): vixa / rawstyle / rave. Pix
 
 **Gra online:** https://strobe-game.pages.dev (Cloudflare Pages, projekt `strobe`)
 
+**Aplikacje:** [Android (APK)](https://github.com/Goncik44/strobe/releases/latest/download/STROBE.apk) · [Windows, bez instalacji](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-portable.exe) · [Windows, instalator](https://github.com/Goncik44/strobe/releases/latest/download/STROBE-instalator.exe)
+
+Gra jest w środku aplikacji; internet jest potrzebny do wyszukiwania i pobierania utworów. Pliki buduje GitHub Actions (`.github/workflows/release.yml`; przycisk „Run workflow” albo tag `v*`). Programy na Windows nie są podpisane, więc system może pokazać ostrzeżenie SmartScreen.
+
 Wgrywanie zmian na serwer: `npm run deploy:pages`. Uruchomienie lokalnie: `npm run dev` → http://localhost:5173.
 
 ---
