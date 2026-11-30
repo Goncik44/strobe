@@ -40,8 +40,7 @@ const waitFor = async (expr, ms, label) => {
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Page.navigate', { url: base });
-await waitFor(`document.getElementById('gate')`, 30000, 'ekran startowy');
-await evalJs(`document.getElementById('gate').click(); true`);
+await waitFor(`!document.getElementById('gate') && !!document.querySelector('#menu.on')`, 30000, 'menu po ładowaniu');
 await sleep(1500);
 await evalJs(`document.querySelector('[data-a="play"]').click(); true`);
 await sleep(1200);

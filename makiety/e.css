@@ -403,3 +403,41 @@ html #menu .mbtn.play:hover, html #select #go:hover, html #select .dpanel .actio
 html #menu .mbtn.play:hover svg { translate: 6px 0; }
 html #select #go, html #select .dpanel .actions .cta { letter-spacing: .2em; }
 html #select #go:hover, html #select .dpanel .actions .cta:hover { letter-spacing: .2em; scale: 1.02; }
+
+/* ================= przyciski menu: efektownie, ale cicho ================= */
+@property --kat { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+/* wejście: przycisk rozsuwa się od środka, napis dojeżdża chwilę później */
+html #menu.screen.on .mbtn { animation: odsloniecie 1s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes odsloniecie { from { opacity: 0; clip-path: inset(0 46% 0 46% round 99px); } 100% { clip-path: inset(-60px -60px round 99px); } }
+html #menu.screen.on .mbtn:nth-child(1) { animation-delay: .1s; }
+html #menu.screen.on .mbtn:nth-child(2) { animation-delay: .2s; }
+html #menu.screen.on .mbtn:nth-child(3) { animation-delay: .26s; }
+html #menu.screen.on .mbtn b { animation: dojazd .9s cubic-bezier(.22, 1, .36, 1) .34s backwards; }
+@keyframes dojazd { from { opacity: 0; transform: translateX(-14px); } }
+
+/* cienkie światło powoli obiega krawędź GRAJ */
+html #menu .mbtn.play { position: relative; }
+html #menu .mbtn.play::after {
+  display: block; content: ''; position: absolute; inset: 0; width: auto; padding: 1.5px; border-radius: 99px; pointer-events: none; transform: none;
+  background: conic-gradient(from var(--kat), transparent 0 62%, color-mix(in srgb, var(--mgla) 40%, #fff) 80%, #ffffffd9 86%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  opacity: .55; animation: obieg 5.5s linear infinite; transition: opacity .5s var(--gladko);
+}
+html #menu .mbtn.play:hover::after { opacity: 1; }
+@keyframes obieg { to { --kat: 360deg; } }
+
+html #menu .mbtn, html #menu .mbtn.play { transition: scale .6s cubic-bezier(.22, 1, .36, 1), translate .35s cubic-bezier(.22, 1, .36, 1), filter .5s var(--gladko), background-color .4s var(--gladko), box-shadow .6s var(--gladko); }
+html #menu .mbtn:hover { scale: 1.018; }
+html #menu .mbtn:active, html #menu .mbtn.play:active { scale: .975; transition-duration: .08s; }
+html #menu .mbtn.play:hover { filter: none; box-shadow: inset 0 1px 0 #ffffff55, inset 0 0 0 1px #ffffff24, 0 20px 52px -18px var(--mgla); }
+html #menu .mbtn.play svg { animation: none; transition: translate .6s cubic-bezier(.22, 1, .36, 1), filter .4s; }
+html #menu .mbtn.play:hover svg { translate: 7px 0; filter: drop-shadow(-8px 0 5px #ffffff59); }
+html #menu .mbtn:not(.play) svg { transition: scale .6s cubic-bezier(.22, 1, .36, 1), color .4s; }
+html #menu .mbtn:not(.play):hover svg { scale: 1.22; color: #fff; }
+
+/* miękkie światło idzie za kursorem */
+@media (pointer: fine) {
+  html #menu .mbtn.play:hover { background: radial-gradient(190px circle at var(--mx) var(--my), #ffffff2e, transparent 72%), linear-gradient(135deg, color-mix(in srgb, var(--mgla) 66%, #14142a), color-mix(in srgb, var(--mgla) 30%, #14142a)); }
+  html #menu .mbtn:not(.play):hover { background-image: radial-gradient(150px circle at var(--mx) var(--my), color-mix(in srgb, var(--mgla) 48%, transparent), transparent 72%); }
+}
+@media (prefers-reduced-motion: reduce) { html #menu .mbtn.play::after { display: none; } }

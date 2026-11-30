@@ -186,7 +186,9 @@ button:focus-visible { outline: 1px solid var(--acc2); outline-offset: 3px; }
 #loading .bar { width: 220px; height: 1px; background: var(--faint); overflow: hidden; margin-top: 14px; }
 #loading .bar i { display: block; height: 100%; width: 40%; background: var(--acc2); animation: slide 1s infinite var(--ease); }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-#gate { position: absolute; inset: 0; display: grid; place-items: center; z-index: 6; background: var(--bg); cursor: pointer; pointer-events: auto; }
+#gate { position: absolute; inset: 0; display: grid; place-items: center; z-index: 6; background: var(--bg); pointer-events: auto; }
+.gbar { width: min(280px, 60vw); height: 3px; margin: 16px auto 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.gbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc2), #fff); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
 #gate .logo { margin: 0; text-align: center; }
 
 @media (max-width: 820px) {

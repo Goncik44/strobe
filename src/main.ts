@@ -133,10 +133,20 @@ function lockPortrait() {
 }
 
 async function boot() {
+  const bootAt = performance.now();
   initMotion();
   initCursor();
   applyUiLook('menu');
+  // ekran ładowania: logo i pasek; do menu przechodzi sam, bez klikania
+  const gate = h('div');
+  gate.id = 'gate';
+  gate.innerHTML = `<div style="text-align:center"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="label" style="margin-top:24px"><span>${L('loading', 'ładowanie')}</span><div class="gbar"><i></i></div></div></div>`;
+  document.body.appendChild(gate);
+  document.getElementById('loading')?.classList.add('gone');
+  const progress = (v: number) => (gate.querySelector<HTMLElement>('.gbar i')!.style.transform = `scaleX(${v})`);
+  requestAnimationFrame(() => progress(0.25));
   await stage.init(document.getElementById('stage')!);
+  progress(0.55);
   const ui = document.getElementById('ui')!;
   const hudHost = document.getElementById('hud')!;
   hud = buildHud(hudHost);
@@ -161,6 +171,7 @@ async function boot() {
       return [] as SongMeta[];
     }),
   ]);
+  progress(0.85);
   serverMode = detected;
   // sesję YouTube na serwerze bierzemy od razu, żeby pierwsze wyszukanie/import nie czekały
   if (serverMode !== 'off') warmServer();
@@ -1047,29 +1058,30 @@ async function boot() {
     stage.render(dt, !diagClock && mode === 'play' ? drawTime(t, dt, audio.rate) : t);
   });
 
-  document.getElementById('loading')?.classList.add('gone');
-  // Audio needs a gesture; gate it behind a first click.
-  const gate = h('div');
-  gate.id = 'gate';
-  gate.innerHTML = `<div style="text-align:center"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="label" style="margin-top:24px">${L('tap, click or press a key', 'dotknij, kliknij lub naciśnij klawisz')}</div></div>`;
-  document.body.appendChild(gate);
-  const unlock = async () => {
-    window.removeEventListener('keydown', unlock);
-    gate.removeEventListener('click', unlock);
-    await audio.unlock();
-    audio.sfx.go();
-    mode = 'menu';
-    if (reducedMotion) {
-      gate.remove();
-      show('menu');
-    } else flyToMenu(gate, () => show('menu'));
-    if (offsetWasReset) {
-      saveSettings();
-      toast(L('Offset calibration was fixed (the sign was inverted). The offset was reset — set it again: Settings → Game → Calibration.', 'Naprawiłem kalibrację offsetu (miała odwrócony znak). Offset wyzerowany — ustaw go ponownie: Ustawienia → Gra → Kalibracja.'), 9000);
-    }
+  // Przeglądarka puszcza dźwięk dopiero po geście: budzimy go przy pierwszym dotknięciu albo klawiszu, gdziekolwiek.
+  // „touchend” i „click” — gesty akceptowane przez Safari na iPhonie.
+  const gestures = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const wakeAudio = () => {
+    void audio.unlock().then(() => {
+      if (audio.ctx.state === 'running') gestures.forEach((g) => window.removeEventListener(g, wakeAudio, true));
+    });
   };
-  gate.addEventListener('click', unlock); // „click” = gest akceptowany przez Safari na iPhonie
-  window.addEventListener('keydown', unlock);
+  gestures.forEach((g) => window.addEventListener(g, wakeAudio, true));
+
+  // czcionki muszą być gotowe, zanim logo poleci do menu (mierzone są litery)
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+  progress(1);
+  // chwila na zobaczenie pełnego paska, także gdy wszystko wczytało się natychmiast
+  await new Promise((r) => setTimeout(r, Math.max(450, 1200 - (performance.now() - bootAt))));
+  mode = 'menu';
+  if (reducedMotion) {
+    gate.remove();
+    show('menu');
+  } else flyToMenu(gate, () => show('menu'));
+  if (offsetWasReset) {
+    saveSettings();
+    toast(L('Offset calibration was fixed (the sign was inverted). The offset was reset — set it again: Settings → Game → Calibration.', 'Naprawiłem kalibrację offsetu (miała odwrócony znak). Offset wyzerowany — ustaw go ponownie: Ustawienia → Gra → Kalibracja.'), 9000);
+  }
   onSettings(() => stage.playfield.applyScroll());
 }
 
