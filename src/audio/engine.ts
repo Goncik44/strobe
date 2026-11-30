@@ -79,7 +79,21 @@ class AudioEngine {
     this.send.connect(conv).connect(wet).connect(this.sfxGain);
     this.applyVolumes();
     onSettings(() => this.applyVolumes());
+    this.muteInBackground();
     this.ready = true;
+  }
+
+  /** Po zminimalizowaniu aplikacji albo zmianie karty gra milknie (rozgrywkę pauzuje już main.ts). */
+  private muteInBackground() {
+    const wake = () => {
+      if (!document.hidden && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => (document.hidden ? void this.ctx.suspend() : wake()));
+    window.addEventListener('pagehide', () => void this.ctx.suspend());
+    window.addEventListener('pageshow', wake);
+    // iPhone po powrocie czasem wznawia dźwięk dopiero z dotknięcia
+    window.addEventListener('pointerdown', wake, true);
+    window.addEventListener('keydown', wake, true);
   }
 
   async unlock() {
@@ -415,29 +429,38 @@ class AudioEngine {
     hit: (strength = 1, type: HitSound = settings.hitType) => {
       const v = strength * settings.volHit;
       if (v <= 0) return;
+      // każde brzmienie: ostry początek (słychać moment) + krótkie „ciało” (czuć uderzenie), podobna głośność
       switch (type) {
-        case 'stuk': // drewniana pałeczka
-          this.tone(880, 640, 'triangle', 0.05, 0.3 * v);
-          this.tone(2350, 1900, 'sine', 0.018, 0.09 * v);
+        case 'stuk': // drewniany klocek
+          this.noise(0.004, 0.12 * v, 2000, 6500);
+          this.tone(830, 760, 'triangle', 0.055, 0.34 * v);
+          this.tone(2080, 1960, 'sine', 0.022, 0.1 * v);
           break;
-        case 'clap': // trzy szybkie "rączki" i ogon
-          this.noise(0.012, 0.22 * v, 900, 3800);
-          this.noise(0.012, 0.18 * v, 900, 3800, 0.011);
-          this.noise(0.09, 0.2 * v, 900, 3200, 0.022);
+        case 'clap': // trzy szybkie „rączki”, ciało i ogon
+          this.noise(0.009, 0.46 * v, 1100, 5200);
+          this.noise(0.009, 0.4 * v, 1100, 5200, 0.009);
+          this.noise(0.012, 0.46 * v, 1100, 5200, 0.018);
+          this.noise(0.11, 0.28 * v, 900, 4200, 0.026);
+          this.tone(240, 180, 'sine', 0.045, 0.1 * v);
           break;
-        case 'hat':
-          this.noise(0.045, 0.22 * v, 7500, 17000);
+        case 'hat': // jasny, krótki talerz
+          this.noise(0.014, 0.3 * v, 9000, 18000);
+          this.noise(0.065, 0.24 * v, 7000, 15000);
           break;
-        case 'stopa':
-          this.tone(165, 46, 'sine', 0.16, 0.55 * v);
-          this.noise(0.008, 0.12 * v, 1500, 6000);
+        case 'stopa': // stopa z kliknięciem na wejściu
+          this.noise(0.006, 0.16 * v, 2000, 7000);
+          this.tone(190, 48, 'sine', 0.17, 0.4 * v);
+          this.tone(95, 44, 'sine', 0.14, 0.14 * v);
           break;
-        case 'szklo':
-          this.bell(1568, 0.3, 0.11 * v, 0.35, 0, [[1, 1], [2.76, 0.4], [5.4, 0.15]]);
+        case 'szklo': // kryształ z krótkim pogłosem
+          this.noise(0.003, 0.07 * v, 6000, 14000);
+          this.bell(1760, 0.34, 0.2 * v, 0.34, 0, [[1, 1], [1.5, 0.32], [2.76, 0.24], [5.4, 0.08]]);
+          this.bell(880, 0.12, 0.085 * v, 0.1);
           break;
-        default: // klik
-          this.thump(900, 420, 0.05, 0.2 * v, 0);
-          this.bell(2200, 0.07, 0.05 * v, 0, 0, [[1, 1], [2.4, 0.3]]);
+        default: // klik: jak dobry przełącznik
+          this.noise(0.005, 0.17 * v, 3000, 9000);
+          this.tone(1560, 930, 'sine', 0.036, 0.24 * v);
+          this.tone(200, 110, 'sine', 0.05, 0.2 * v);
       }
     },
     multiplier: (level: number) => {

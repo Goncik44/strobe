@@ -359,3 +359,26 @@ html #settings.screen.on .sgroup, html #settings.screen.on .modgroup, html #sett
 html #settings.screen.on .sgroup:nth-child(2) { animation-delay: .06s; } html #settings.screen.on .sgroup:nth-child(3) { animation-delay: .12s; }
 html #settings.screen.on .row, html #settings.screen.on .keycol { animation: none; }
 @media (max-width: 700px) { html #settings .tab b { display: none; } html #settings .tab { padding: 0 16px; } }
+
+/* ================= ustawienia: wszystko z tych samych klocków ================= */
+/* każdy wiersz: nazwa z lewej, kontrolka z prawej, ta sama wysokość i ta sama „szyna” wyboru */
+html #settings .row, html #settings .row.wide { display: grid; grid-template-columns: minmax(150px, 1fr) auto; align-items: center; gap: 12px 24px; min-height: 76px; }
+html #settings .row > :last-child { justify-self: end; max-width: 100%; }
+html #settings .slider { width: min(320px, 100%); }
+html #settings .seg, html #settings .sounds, html #settings .kbds { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 5px; border: 0; border-radius: 28px; background: #ffffff10; }
+html #settings .seg button, html #settings .sound { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; box-shadow: none; font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c6c6d6; }
+html #settings .seg button:hover, html #settings .sound:hover { background: #ffffff17; color: #fff; }
+html #settings .seg button.sel, html #settings .sound.sel { background: #fff; color: #07070d; box-shadow: 0 0 24px -6px var(--mgla); }
+/* pojedyncze przyciski w wierszach */
+html #settings .row .pill, html #settings .calbox .pill, html #settings .pill.reset { width: auto; min-width: 150px; min-height: 44px; padding: 0 24px; border: 0; border-radius: 99px; background: #ffffff17; font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; box-shadow: none; }
+html #settings .row .pill:hover, html #settings .calbox .pill:hover, html #settings .pill.reset:hover { background: color-mix(in srgb, var(--mgla) 55%, #ffffff17); box-shadow: 0 0 26px -8px var(--mgla); }
+html #settings .pill.reset { background: transparent; color: #a9a9bd; }
+html #settings .kbds .keybtn { flex: none; width: auto; min-width: 54px; min-height: 42px; padding: 0 12px; }
+html #settings .hint { margin: 0 0 8px 22px; color: #a9a9bd; }
+@media (max-width: 760px) {
+  html #settings .row, html #settings .row.wide { grid-template-columns: minmax(0, 1fr); }
+  html #settings .row > :last-child { justify-self: start; }
+  html #settings .seg, html #settings .sounds, html #settings .kbds { justify-content: flex-start; }
+}
+html #settings .keycol { background: transparent; }
+html #settings .sgroup > .hint, html #settings .setpane .hint { margin: 4px 0 8px 22px; }
