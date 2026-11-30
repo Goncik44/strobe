@@ -1517,8 +1517,8 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 .gcols i::after { content: ''; position: absolute; left: 0; right: 0; top: 76%; height: 2px; background: rgba(255,255,255,.34); box-shadow: 0 0 14px var(--lane); }
 /* trafiony tor: smuga światła od linii w górę, jak w grze */
 .gcols i::before { content: ''; position: absolute; left: 0; right: 0; bottom: 24%; height: 46%; background: linear-gradient(0deg, color-mix(in srgb, var(--lane) 55%, transparent), transparent); opacity: 0; transform-origin: bottom; }
-.gcols i.hit::before { animation: gbeam .7s ease-out forwards; }
-.gcols i.hit b { filter: brightness(2.2); scale: 1.12; }
+.gcols i.gflash::before { animation: gbeam .7s ease-out forwards; }
+.gcols i.gflash b { filter: brightness(2.2); scale: 1.12; }
 @keyframes gbeam { 0% { opacity: 0; transform: scaleY(.3); } 25% { opacity: 1; } 100% { opacity: .35; transform: scaleY(1); } }
 .gcols b { position: absolute; z-index: 1; left: 50%; top: 76%; translate: -50% -50%; width: min(132px, 64%); height: 38px; opacity: 0; border: 2px solid var(--lane); border-radius: 12px; background: color-mix(in srgb, var(--lane) 36%, #0b0b18); box-shadow: 0 0 22px var(--lane), inset 0 0 14px color-mix(in srgb, var(--lane) 60%, transparent); transition: filter .18s, scale .3s cubic-bezier(.2, 1.6, .35, 1); }
 .gcols b::after { content: ''; position: absolute; left: 20%; right: 20%; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 9px; background: #fff; box-shadow: 0 0 10px #fff; }

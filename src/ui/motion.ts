@@ -122,7 +122,7 @@ export function flyToMenu(gate: HTMLElement, show: () => void) {
   to.style.opacity = '0';
   gate.style.pointerEvents = 'none';
 
-  lanes.forEach((lane, i) => setTimeout(() => lane.classList.add('hit'), i * (STEP / 2)));
+  lanes.forEach((lane, i) => setTimeout(() => lane.classList.add('gflash'), i * (STEP / 2)));
 
   setTimeout(() => {
     menu.classList.add('intro');
