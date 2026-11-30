@@ -22,7 +22,6 @@ tools/                  build-cloud.mjs (build dla Pages), import-plugin.mjs (lo
 wrangler.jsonc          konfiguracja Pages (pages_build_output_dir = dist-cloud)
 wrangler.workers.jsonc  konfiguracja opcjonalnego wariantu Workers
 dist-cloud/             wynik builda — to, co idzie na serwer (generowany, nie edytuj ręcznie)
-INSTRUKCJA-PAGES.md     instrukcja krok po kroku dla Pages
 ```
 
 `dist-cloud/` powstaje z `npm run build:cloud` — można go bezpiecznie usunąć, odtworzy się przy kolejnym buildzie.
