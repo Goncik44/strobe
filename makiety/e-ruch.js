@@ -54,7 +54,9 @@ function ustaw(nazwa, wartosc) {
 function odswiez() {
   const select = ui.querySelector('#select');
   if (!select) return;
-  ustaw('--mgla', select.style.getPropertyValue('--c1'));
+  // w menu i ustawieniach wraca kolor menu — poświata po utworze nie może tam zostać
+  const neutralny = ui.querySelector('#menu:not(.off), #settings:not(.off)');
+  ustaw('--mgla', neutralny ? '#7c6bff' : select.style.getPropertyValue('--c1'));
   for (const [nazwa, sel] of Object.entries(GRUPY)) przesun(nazwa, ui.querySelector(sel));
   const poziom = select.querySelector('.diffs .diff.sel');
   if (poziom) ustaw('--poziom', getComputedStyle(poziom).getPropertyValue('--dc').trim());

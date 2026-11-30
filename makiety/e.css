@@ -201,9 +201,6 @@ html #hud .songtag .label { color: #e4e4ee; font-size: 14px; text-shadow: 0 1px 
 html #hud .chip { font-size: 13px; }
 html #hud .scoreblock .ac { color: #e4e4ee; text-shadow: 0 1px 8px #000; }
 
-/* w powtórce panele z klikami i timingiem są potrzebne */
-html #hud .hud.replay .side { display: block !important; opacity: 1; }
-html #hud .hud.replay .side[hidden] { display: none !important; }
 
 /* ================= czcionka: łagodniejsza, bez „terminalowych” podpisów ================= */
 html:root { --display: 'Sofia Sans Condensed', 'Barlow Condensed', sans-serif; --mono: 'Sofia Sans', system-ui, sans-serif; --sprezyna: linear(0, .36 9%, .75 18%, .98 28%, 1.06 38%, 1.045 48%, 1.008 62%, .996 76%, 1); }
@@ -236,7 +233,6 @@ html #settings .tab > .soczewka { border: 0; border-radius: 99px; }
 html #settings .seg, html #settings .seg button, html #settings .keycol, html .askbox, html .toast, html .ctile, html .modcard, html .hit, html .hit img { border-radius: 20px; }
 html #settings .seg button { border-radius: 99px; }
 html #pause .pausebox .navbtn { border-radius: 99px; }
-html .rp-time, html .rp-lanes { border-radius: 20px; }
 html #hud .songtag { border-left: 0; padding: 14px 24px 14px 22px; border-radius: 26px; background: linear-gradient(135deg, #05060fd9, #05060f66); box-shadow: inset 4px 0 0 #fff, 0 14px 40px -18px var(--mgla); }
 
 /* ================= ruch: sprężyście, wszystko reaguje na dotyk ================= */
@@ -264,15 +260,6 @@ html #results.screen.on .rank { animation: ranga 1.1s var(--sprezyna) backwards;
 @keyframes ranga { from { opacity: 0; transform: scale(2.2); filter: blur(24px); } }
 @media (prefers-reduced-motion: reduce) { html #ui *, html #hud * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 
-/* powtórka: większe, czytelne liczby */
-html .rp-lanes { font-size: 17px; padding: 12px 18px; }
-html .rp-lanes th { font-size: 13px; }
-html .rp-lanes td, html .rp-lanes th { padding: 5px 7px; }
-html .rp-time { padding: 14px 18px; }
-html .rp-time figcaption { font-size: 13px; color: #e4e4ee; }
-html .rp-time canvas { height: 96px; }
-html .rp-badge span { font-size: 14px; }
-html #hud .hud.replay .side { filter: brightness(1.6) drop-shadow(0 1px 4px #000); }
 
 /* ================= płynność przy szybkim klikaniu ================= */
 /* zmiana koloru całej strony co klatkę i mieszanie warstw „screen” przycinały — wyłączone */
@@ -289,3 +276,22 @@ html #select .gmode.sel { animation: stuk .34s var(--sprezyna); }
 @keyframes stuk { 40% { transform: scale(1.06); } }
 html #select .song { transition: opacity .2s var(--gladko), transform .38s var(--sprezyna), scale .2s var(--sprezyna); }
 html #ui button:active, html #hud button:active { transition-duration: .05s; }
+
+/* ================= w grze lekko i mało: napisy nie konkurują z kafelkami ================= */
+html #hud .hud::before { background: radial-gradient(26vmax 14vmax at 0 0, #05060fb8, transparent 70%), radial-gradient(22vmax 15vmax at 100% 0, #05060fb8, transparent 70%); }
+html #hud .songtag { left: 24px; top: 20px; max-width: min(320px, calc(50% - var(--fw) / 2 - 48px)); padding: 0; background: none; box-shadow: none; border: 0; border-radius: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; }
+html #hud .songtag b { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px #000; }
+html #hud .chip { grid-row: 2; font-size: 10px; letter-spacing: .1em; padding: 2px 8px; margin-top: 4px; }
+html #hud .songtag .label { grid-row: 2; margin-top: 4px; font-size: 12px; letter-spacing: .04em; color: #b9b9cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html #hud .scoreblock { right: 24px; top: 18px; }
+html #hud .scoreblock .sc { font-size: clamp(28px, 2.6vw, 40px); font-weight: 700; line-height: 1; filter: drop-shadow(0 1px 8px #000); background: none; color: #fff; }
+html #hud .scoreblock .ac { font-size: 12px; gap: 8px; margin-top: 4px; align-items: center; }
+html #hud .scoreblock .ac em { font-size: 20px; min-width: 0; text-shadow: none; }
+html #hud .mult b { font-size: 20px; }
+html #hud .combo b { font-size: clamp(48px, 5vw, 84px); font-weight: 700; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--mgla) 55%, transparent)); }
+html #hud .combo span { font-size: 11px; letter-spacing: .5em; margin-top: 4px; }
+html #hud .judge { font-size: clamp(22px, 2.2vw, 32px); font-weight: 700; letter-spacing: .24em; padding: 4px 50px; }
+html #hud .early { top: calc(55% + 30px); }
+html #hud .health { width: 4px; }
+html #hud .progress { height: 3px; }
+html #hud .pausebtn { width: 42px; height: 42px; right: 22px; bottom: 20px; }

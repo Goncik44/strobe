@@ -387,36 +387,12 @@ class AudioEngine {
     s.stop(t + dur + 0.05);
   }
 
-  /** seria szybkich kliknięć: każde kolejne brzmi o stopień wyżej */
-  private clickStep = 0;
-  private clickAt = -1;
-
   sfx = {
-    hover: () => {
-      // po kliknięciu panel rysuje się od nowa pod kursorem — bez drugiego dźwięku
-      if (!this.ready || this.ctx.currentTime - this.clickAt < 0.14) return;
-      this.tone(1850, 1500, 'sine', 0.022, 0.028);
-    },
-    click: () => {
-      if (!this.ready) return;
-      const now = this.ctx.currentTime;
-      this.clickStep = now - this.clickAt < 0.45 ? Math.min(this.clickStep + 1, 9) : 0;
-      this.clickAt = now;
-      // krótko i sucho, żeby przy szybkim klikaniu dźwięki się nie zlewały; półtony pentatoniki
-      const f = 523.25 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][this.clickStep] / 12);
-      this.tone(f * 1.5, f, 'sine', 0.07, 0.2);
-      this.tone(f * 3, f * 2.6, 'triangle', 0.028, 0.06);
-      this.tone(170, 70, 'sine', 0.06, 0.2);
-      this.noise(0.008, 0.07, 2500, 9000);
-    },
-    back: () => {
-      this.clickAt = this.ready ? this.ctx.currentTime : -1;
-      this.tone(620, 520, 'sine', 0.06, 0.15);
-      this.tone(420, 300, 'sine', 0.09, 0.15, 0.045);
-    },
-    swoosh: () => {
-      this.air(0.32, 0.05, 700, 3600, 0.7, 0.35);
-    },
+    // menu ma być ciche: bez dźwięku przy najeżdżaniu i przy zmianie ekranu, kliknięcie to jedno miękkie „tuk”
+    hover: () => {},
+    click: () => this.thump(260, 150, 0.05, 0.1, 0),
+    back: () => this.thump(190, 100, 0.06, 0.1, 0),
+    swoosh: () => {},
     hit: (strength = 1, type: HitSound = settings.hitType) => {
       const v = strength * settings.volHit;
       if (v <= 0) return;
