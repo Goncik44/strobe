@@ -8,48 +8,56 @@ document.getElementById('stage').after(mgla);
 
 const spokojnie = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement.style;
-/** ostatnie położenie podświetlenia w każdej grupie */
-const byly = new Map();
+
+const GRUPY = {
+  trudnosc: '#select .diffs .diff.sel',
+  tryb: '#select .gmodes .gmode.sel',
+  utwor: '#select .songs .song.sel',
+  zakladka: '#settings .tab.sel',
+};
+/** gdzie podświetlenie BYŁO NA EKRANIE tuż przed kliknięciem — także w połowie poprzedniego ruchu */
+const widziane = new Map();
+function zapamietaj() {
+  for (const [nazwa, sel] of Object.entries(GRUPY)) {
+    const s = ui.querySelector(`${sel} > .soczewka`);
+    if (s) widziane.set(nazwa, s.getBoundingClientRect());
+  }
+}
+// faza przechwytywania: zanim gra przerysuje panel
+addEventListener('click', zapamietaj, true);
+addEventListener('keydown', zapamietaj, true);
 
 function przesun(nazwa, wybrany) {
-  if (!wybrany || !wybrany.offsetParent) return;
-  const teraz = { x: wybrany.offsetLeft, y: wybrany.offsetTop, w: wybrany.offsetWidth, h: wybrany.offsetHeight, kolor: getComputedStyle(wybrany).getPropertyValue('--dc').trim() || getComputedStyle(wybrany).getPropertyValue('--c1').trim() || '#ececf2' };
-  const przed = byly.get(nazwa);
-  let s = wybrany.querySelector(':scope > .soczewka');
-  const nowa = !s;
-  if (nowa) {
-    wybrany.parentElement.querySelectorAll('.soczewka').forEach((x) => x.remove());
-    s = document.createElement('i');
-    s.className = 'soczewka';
-    s.setAttribute('aria-hidden', 'true');
-    wybrany.appendChild(s);
-  }
-  s.style.setProperty('--lc', teraz.kolor);
-  byly.set(nazwa, teraz);
-  if (!nowa || !przed || spokojnie || (przed.x === teraz.x && przed.y === teraz.y)) return;
+  if (!wybrany || !wybrany.offsetParent || wybrany.querySelector(':scope > .soczewka')) return;
+  wybrany.parentElement.querySelectorAll('.soczewka').forEach((x) => x.remove());
+  const s = document.createElement('i');
+  s.className = 'soczewka';
+  s.setAttribute('aria-hidden', 'true');
+  s.style.setProperty('--lc', getComputedStyle(wybrany).getPropertyValue('--dc').trim() || getComputedStyle(wybrany).getPropertyValue('--c1').trim() || '#ececf2');
+  wybrany.appendChild(s);
+  const przed = widziane.get(nazwa);
+  if (!przed?.width || spokojnie) return;
+  const teraz = s.getBoundingClientRect();
+  const dx = przed.left - teraz.left;
+  const dy = przed.top - teraz.top;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
   s.animate(
-    [
-      { transform: `translate(${przed.x - teraz.x}px, ${przed.y - teraz.y}px) scale(${przed.w / teraz.w}, ${przed.h / teraz.h})`, '--lc': przed.kolor },
-      { transform: 'none', '--lc': teraz.kolor },
-    ],
-    { duration: 750, easing: getComputedStyle(document.documentElement).getPropertyValue('--sprezyna').trim() || 'ease-out' },
+    [{ transform: `translate(${dx}px, ${dy}px) scale(${przed.width / teraz.width}, ${przed.height / teraz.height})` }, { transform: 'none' }],
+    { duration: 380, easing: 'cubic-bezier(.2, 1.12, .3, 1)' },
   );
+}
+
+function ustaw(nazwa, wartosc) {
+  if (wartosc && root.getPropertyValue(nazwa) !== wartosc) root.setProperty(nazwa, wartosc);
 }
 
 function odswiez() {
   const select = ui.querySelector('#select');
   if (!select) return;
-  const kolor = select.style.getPropertyValue('--c1');
-  if (kolor && root.getPropertyValue('--mgla') !== kolor) root.setProperty('--mgla', kolor);
-  przesun('trudnosc', select.querySelector('.diffs .diff.sel'));
-  przesun('tryb', select.querySelector('.gmodes .gmode.sel'));
-  przesun('utwor', select.querySelector('.songs .song.sel'));
-  przesun('zakladka', ui.querySelector('#settings .tab.sel'));
+  ustaw('--mgla', select.style.getPropertyValue('--c1'));
+  for (const [nazwa, sel] of Object.entries(GRUPY)) przesun(nazwa, ui.querySelector(sel));
   const poziom = select.querySelector('.diffs .diff.sel');
-  if (poziom) {
-    const c = getComputedStyle(poziom).getPropertyValue('--dc').trim();
-    if (root.getPropertyValue('--poziom') !== c) root.setProperty('--poziom', c);
-  }
+  if (poziom) ustaw('--poziom', getComputedStyle(poziom).getPropertyValue('--dc').trim());
 }
 
 let czeka = false;

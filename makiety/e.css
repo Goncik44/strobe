@@ -273,3 +273,19 @@ html .rp-time figcaption { font-size: 13px; color: #e4e4ee; }
 html .rp-time canvas { height: 96px; }
 html .rp-badge span { font-size: 14px; }
 html #hud .hud.replay .side { filter: brightness(1.6) drop-shadow(0 1px 4px #000); }
+
+/* ================= płynność przy szybkim klikaniu ================= */
+/* zmiana koloru całej strony co klatkę i mieszanie warstw „screen” przycinały — wyłączone */
+html:root { transition: none; }
+html #mgla i { mix-blend-mode: normal; will-change: transform; }
+html #select .detail .big { filter: none; text-shadow: none; }
+html .soczewka { transform-origin: 0 0; will-change: transform; }
+/* panel po zmianie utworu: krótko i bez znikania do zera, bez kolejki opóźnień */
+html #select.screen.on .detail.swap > * { animation: podmiana .32s var(--gladko) backwards; animation-delay: 0s; }
+html #select.screen.on .detail.swap .big { animation: podmiana .36s var(--gladko) backwards; }
+@keyframes podmiana { from { opacity: .35; transform: translateY(10px); } }
+html #select .diffs .diff.sel b { animation: puchnie .34s var(--sprezyna) backwards; }
+html #select .gmode.sel { animation: stuk .34s var(--sprezyna); }
+@keyframes stuk { 40% { transform: scale(1.06); } }
+html #select .song { transition: opacity .2s var(--gladko), transform .38s var(--sprezyna), scale .2s var(--sprezyna); }
+html #ui button:active, html #hud button:active { transition-duration: .05s; }
