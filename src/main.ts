@@ -140,11 +140,20 @@ async function boot() {
   // ekran ładowania: logo i pasek; do menu przechodzi sam, bez klikania
   const gate = h('div');
   gate.id = 'gate';
-  gate.innerHTML = `<div style="text-align:center"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="label" style="margin-top:24px"><span>${L('loading', 'ładowanie')}</span><div class="gbar"><i></i></div></div></div>`;
+  gate.innerHTML = `<div class="gcols"><i></i><i></i><i></i><i></i></div><div class="gmid"><div class="logo" data-t="${TITLE}">${TITLE}</div><div class="gdrop" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div class="label" role="status">${L('loading', 'ładowanie')}</div></div>`;
   document.body.appendChild(gate);
   document.getElementById('loading')?.classList.add('gone');
-  const progress = (v: number) => (gate.querySelector<HTMLElement>('.gbar i')!.style.transform = `scaleX(${v})`);
-  requestAnimationFrame(() => progress(0.25));
+  // postęp = kolejne kafelki spadające na linię (po jednym na etap)
+  const tiles = [...gate.querySelectorAll<HTMLElement>('.gdrop b')];
+  let landed = 0;
+  const progress = (v: number) => {
+    const want = [0.25, 0.55, 0.85, 1].filter((at) => v >= at).length;
+    for (let k = 0; landed < want; landed++, k++) {
+      tiles[landed].style.animationDelay = `${k * 160}ms, ${k * 160 + 460}ms`;
+      tiles[landed].classList.add('on');
+    }
+  };
+  progress(0.25);
   await stage.init(document.getElementById('stage')!);
   progress(0.55);
   const ui = document.getElementById('ui')!;
@@ -1072,7 +1081,7 @@ async function boot() {
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   progress(1);
   // chwila na zobaczenie pełnego paska, także gdy wszystko wczytało się natychmiast
-  await new Promise((r) => setTimeout(r, Math.max(450, 1200 - (performance.now() - bootAt))));
+  await new Promise((r) => setTimeout(r, Math.max(850, 1600 - (performance.now() - bootAt))));
   mode = 'menu';
   if (reducedMotion) {
     gate.remove();

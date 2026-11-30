@@ -187,8 +187,6 @@ button:focus-visible { outline: 1px solid var(--acc2); outline-offset: 3px; }
 #loading .bar i { display: block; height: 100%; width: 40%; background: var(--acc2); animation: slide 1s infinite var(--ease); }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 #gate { position: absolute; inset: 0; display: grid; place-items: center; z-index: 6; background: var(--bg); pointer-events: auto; }
-.gbar { width: min(280px, 60vw); height: 3px; margin: 16px auto 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
-.gbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc2), #fff); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
 #gate .logo { margin: 0; text-align: center; }
 
 @media (max-width: 820px) {
@@ -1508,3 +1506,38 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 
 /* GRAJ bez podpisu: jedna linia, napis i znak wyśrodkowane w pionie */
 .mbtn.play { grid-template-areas: 'name icon'; }
+
+/* ============ start gry: ładowanie przechodzi w menu bez cięć ============ */
+/* tło ładowania to cztery tory — przy wejściu rozjeżdżają się i odsłaniają menu */
+#gate, #gate.lit { background: transparent; overflow: hidden; }
+.gcols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.gcols i { margin-right: -1px; background: linear-gradient(180deg, #05060f, #090a18 60%, #05060f); box-shadow: inset 1px 0 0 rgba(255,255,255,.06), 0 0 44px rgba(0,0,0,.6); }
+.gmid { position: relative; text-align: center; }
+.gdrop { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(300px, 68vw); margin: 26px auto 0; padding-top: 44px; }
+.gdrop::after { content: ''; position: absolute; left: -14px; right: -14px; bottom: 13px; height: 2px; border-radius: 9px; background: rgba(255,255,255,.55); box-shadow: 0 0 14px var(--acc2); }
+.gdrop b { position: relative; z-index: 1; height: 28px; opacity: 0; border: 2px solid var(--acc); border-radius: 9px; background: color-mix(in srgb, var(--acc) 38%, #0b0b18); box-shadow: 0 0 18px var(--acc), inset 0 0 12px color-mix(in srgb, var(--acc) 60%, transparent); }
+.gdrop b:nth-child(even) { border-color: var(--acc2); background: color-mix(in srgb, var(--acc2) 34%, #0b0b18); box-shadow: 0 0 18px var(--acc2), inset 0 0 12px color-mix(in srgb, var(--acc2) 60%, transparent); }
+.gdrop b::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 4px; margin-top: -2px; border-radius: 9px; background: #fff; box-shadow: 0 0 10px #fff; }
+.gdrop b.on { animation: gfall .46s cubic-bezier(.55, 0, .85, .4) forwards, ghit .5s ease-out; }
+@keyframes gfall { 0% { opacity: 0; transform: translateY(-96px); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes ghit { 0% { filter: brightness(2.8); scale: 1.22 1.34; } 100% { filter: none; scale: 1; } }
+#gate .label { margin-top: 18px; }
+#gate .logo { animation: gate-in 1s cubic-bezier(.22, 1, .36, 1) backwards; }
+#gate .label { animation: gate-in 1s cubic-bezier(.22, 1, .36, 1) .15s backwards; }
+@keyframes gate-in { from { opacity: 0; translate: 0 18px; scale: .96; } }
+/* elementy menu: ten sam ruch, jeden po drugim, w czasie gdy logo siada na miejscu */
+html body #menu.screen.on.intro .mtop, html body #menu.screen.on.intro .tagline, html body #menu.screen.on.intro .mbtn,
+html body #menu.screen.on.intro .aboutlink, html body #menu.screen.on.intro .mfoot, html body #menu.screen.on.intro .mart {
+  animation: intro-in 1s cubic-bezier(.22, 1, .36, 1) backwards; clip-path: none;
+}
+html body #menu.screen.on.intro .mhead { animation: none; }
+html body #menu.screen.on.intro .tagline { animation-delay: .62s; }
+html body #menu.screen.on.intro .mbtn:nth-child(1) { animation-delay: .7s; }
+html body #menu.screen.on.intro .mbtn:nth-child(2) { animation-delay: .79s; }
+html body #menu.screen.on.intro .mbtn:nth-child(3) { animation-delay: .86s; }
+html body #menu.screen.on.intro .mbtn b { animation: none; }
+html body #menu.screen.on.intro .aboutlink { animation-delay: .94s; }
+html body #menu.screen.on.intro .mfoot, html body #menu.screen.on.intro .mtop { animation-delay: 1.02s; }
+html body #menu.screen.on.intro .mart { animation-duration: 1.8s; animation-delay: .45s; }
+@keyframes intro-in { from { opacity: 0; translate: 0 26px; } }
+@media (prefers-reduced-motion: reduce) { #gate .logo, #gate .label, html body #menu.screen.on.intro * { animation: none !important; } .gdrop b.on { animation: none; opacity: 1; } }

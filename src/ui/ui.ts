@@ -91,7 +91,7 @@ export function buildMenu(parent: H, cb: MenuCbs) {
   const icon = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${d}"/></svg>`;
   const canFull = 'requestFullscreen' in document.documentElement;
   s.el.innerHTML = `
-    <div class="mtop"><span class="label">${TITLE} / beta v3.1</span></div>
+    <div class="mtop"><span class="label">${TITLE} / beta v4.4</span></div>
     <div class="mcol">
       <div class="mhead">
         <div class="logo" data-t="${TITLE}" id="logo">${TITLE}</div>
