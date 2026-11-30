@@ -1061,7 +1061,6 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 .mbtn:focus-visible { outline: 1px solid var(--acc2); outline-offset: 3px; }
 .mbtn.play { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name icon' 'sub icon'; align-content: center; column-gap: 14px; min-height: 100px; padding: 14px 24px; text-align: left; color: #06060b; background: rgba(236,236,242,.92); border-color: transparent; box-shadow: 0 16px 44px -16px var(--acc2); }
 .mbtn.play b { grid-area: name; font-size: 46px; font-weight: 900; line-height: 1; letter-spacing: .14em; }
-.mbtn.play em { grid-area: sub; font-style: normal; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #4a4a58; }
 .mbtn.play svg { grid-area: icon; align-self: center; width: 32px; height: 32px; fill: currentColor; color: #06060b; }
 .mbtn.play.sel { background: #fff; box-shadow: 0 16px 52px -12px var(--acc2); }
 .mbtn .full-on { display: none; }
@@ -1075,7 +1074,6 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
   #menu .mbtn { min-height: 64px; }
   #menu .mbtn b { font-size: 17px; letter-spacing: .08em; }
   #menu .mbtn.play b { font-size: 44px; }
-  #menu .mbtn.play em { font-size: 10px; }
   #menu .aboutlink { margin-top: 12px; }
 }
 
@@ -1504,3 +1502,6 @@ body[data-look="rap"] .combo.fire b { text-shadow: 0 0 18px #f0bd4c, 0 0 48px #8
 @keyframes cdnum { 0% { transform: scale(1.6); opacity: 0; } 26% { transform: scale(.95); opacity: 1; } 40% { transform: scale(1.02); } 55% { transform: scale(1); } 100% { transform: scale(.82); } }
 @keyframes cdring { 0% { transform: scale(.55); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gain, .streak, .multup, .milestone, .holdtag { animation-duration: .01s; } }
+
+/* GRAJ bez podpisu: jedna linia, napis i znak wyśrodkowane w pionie */
+.mbtn.play { grid-template-areas: 'name icon'; }

@@ -382,3 +382,10 @@ html #settings .hint { margin: 0 0 8px 22px; color: #a9a9bd; }
 }
 html #settings .keycol { background: transparent; }
 html #settings .sgroup > .hint, html #settings .setpane .hint { margin: 4px 0 8px 22px; }
+
+/* ================= przycisk GRAJ: duży napis i okrągły znak, który bije w rytm ================= */
+html #menu .mbtn.play, html #menu .mbtn.play.sel { grid-template-columns: 1fr auto; grid-template-areas: 'name icon'; align-items: center; min-height: 92px; padding: 10px 10px 10px 44px; }
+html #menu .mbtn.play b { font-size: clamp(34px, 3.4vw, 48px); line-height: 1; letter-spacing: .34em; transition: letter-spacing .6s var(--sprezyna); }
+html #menu .mbtn.play:hover b { letter-spacing: .46em; }
+html #menu .mbtn.play svg { box-sizing: border-box; width: 72px; height: 72px; padding: 22px; border-radius: 50%; background: #07070d; color: #fff; fill: #fff; stroke: none; box-shadow: 0 0 0 calc(var(--beat, 0) * 9px) color-mix(in srgb, var(--mgla) 38%, transparent); scale: calc(1 + var(--beat, 0) * .05); transition: background-color .35s var(--gladko), translate .5s var(--sprezyna); }
+html #menu .mbtn.play:hover svg { background: var(--mgla); translate: 4px 0; }

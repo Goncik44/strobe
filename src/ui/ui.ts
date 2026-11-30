@@ -98,7 +98,7 @@ export function buildMenu(parent: H, cb: MenuCbs) {
         <div class="tagline"><i></i><span class="label">${L('rhythm game', 'gra rytmiczna')}</span></div>
       </div>
       <nav class="mdeck">
-        <button class="mbtn play" data-a="play"><b>${L('PLAY', 'GRAJ')}</b><em>${L('pick a song or add your own', 'wybierz utwór albo dodaj własny')}</em>${icon('M8 5l11 7-11 7z')}</button>
+        <button class="mbtn play" data-a="play"><b>${L('PLAY', 'GRAJ')}</b>${icon('M8 5l11 7-11 7z')}</button>
         <button class="mbtn" data-a="settings">${icon('M4 7h10M18 7h2M4 17h4M12 17h8M16 4.5v5M10 14.5v5')}<b>${L('SETTINGS', 'USTAWIENIA')}</b></button>
         ${canFull ? `<button class="mbtn" data-a="full">${icon('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}<b class="full-off">${L('FULLSCREEN', 'PEŁNY EKRAN')}</b><b class="full-on">${L('WINDOW', 'W OKNIE')}</b></button>` : ''}
       </nav>
