@@ -230,7 +230,7 @@ html #select .song > .soczewka { inset: -4px 0 -4px -18px; border-radius: 26px; 
 html #select .song > .soczewka::after { left: 12px; width: 4px; top: 20px; bottom: 20px; }
 html #select .song { padding-left: 16px; }
 html #settings .tab > .soczewka { border: 0; border-radius: 99px; }
-html #settings .seg, html #settings .seg button, html #settings .keycol, html .askbox, html .toast, html .ctile, html .modcard, html .hit, html .hit img { border-radius: 20px; }
+html #settings .seg, html #settings .seg button, html #settings .keycol, html .askbox, html .ctile, html .modcard, html .hit, html .hit img { border-radius: 20px; }
 html #settings .seg button { border-radius: 99px; }
 html #pause .pausebox .navbtn { border-radius: 99px; }
 html #hud .songtag { border-left: 0; padding: 14px 24px 14px 22px; border-radius: 26px; background: linear-gradient(135deg, #05060fd9, #05060f66); box-shadow: inset 4px 0 0 #fff, 0 14px 40px -18px var(--mgla); }

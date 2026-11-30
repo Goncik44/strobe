@@ -168,31 +168,40 @@ export interface YtResult { id: string; title: string; channel: string; duration
 /** komunikat importu; z `done` (0..1) pod spodem widać pasek etapu */
 export type ImportStatus = (msg: string, done?: number) => void;
 
+/** licznik znikania na element — status bywa ustawiany przez kilka wywołań `importStatus` */
+const hideTimers = new WeakMap<H, number>();
+
+/** Postęp wygląda jak pozycja na liście utworów; po dodaniu sam znika (zostaje powiadomienie i utwór). */
 function importStatus(el: H): ImportStatus {
+  const clear = () => {
+    el.classList.remove('imp', 'wait', 'done', 'out');
+    el.textContent = '';
+  };
   return (msg, done) => {
+    clearTimeout(hideTimers.get(el));
     // trwa praca: jest postęp albo komunikat kończy się „…” / procentami; reszta to zwykły tekst (np. błąd)
     const busy = done !== undefined || /(…|%|MB)$/.test(msg);
     if (!busy) {
-      el.classList.remove('imp', 'wait', 'done');
+      clear();
       el.textContent = msg;
       return;
     }
     if (!el.querySelector('.imp-msg')) {
-      el.innerHTML = `<div class="imp-row"><span class="imp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="imp-msg" role="status"></span><b class="imp-pct"></b></div>
-        <div class="imp-bar"><u></u></div>
-        <ol class="imp-steps"><li>${L('Downloading', 'Pobieranie')}</li><li>${L('Beatmap', 'Beatmapa')}</li><li>${L('Done', 'Gotowe')}</li></ol>`;
+      el.innerHTML = '<span class="imp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="imp-msg" role="status"></span><b class="imp-pct"></b><span class="imp-bar" aria-hidden="true"><u></u></span>';
     }
+    el.classList.remove('out');
     el.classList.add('imp');
     el.classList.toggle('wait', done === undefined);
     el.classList.toggle('done', done === 1);
     el.querySelector('.imp-msg')!.textContent = msg;
     el.querySelector('.imp-pct')!.textContent = done === undefined ? '' : `${Math.round(done * 100)}%`;
-    el.querySelector<H>('.imp-bar u')!.style.transform = done === undefined ? '' : `scaleX(${done})`;
-    const step = done === undefined ? -1 : done >= 1 ? 2 : done >= 0.7 ? 1 : 0;
-    el.querySelectorAll('.imp-steps li').forEach((li, i) => {
-      li.classList.toggle('on', i === step);
-      li.classList.toggle('past', i < step);
-    });
+    el.querySelector<H>('.imp-bar u')!.style.width = `${(done ?? 0) * 100}%`;
+    if (done === 1) {
+      hideTimers.set(el, window.setTimeout(() => {
+        el.classList.add('out');
+        hideTimers.set(el, window.setTimeout(clear, 450));
+      }, 2200));
+    }
   };
 }
 

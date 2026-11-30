@@ -530,7 +530,7 @@ async function boot() {
     hud.el.classList.toggle('replay', replaying);
     if (replaying) {
       const keys = game.lanes === 5 ? settings.keys5 : game.lanes === 6 ? settings.keys6 : settings.keys.map((k) => k[0] || k[1]);
-      view.show(tape!.marks, circles ? [] : keys.map((k) => prettyKey(k || '')));
+      view.show(tape!.marks, circles ? [] : keys.map((k) => prettyKey(k || '')), song.buffer.duration);
     }
     hud.el.classList.toggle('circles', gm !== 'tiles');
     hud.howto.innerHTML = gm === 'circles' ? `${touchDevice ? L('Tap', 'Stuknij') : L('Click (mouse, Z or X)', 'Kliknij (mysz, Z lub X)')}${L(' when the <b>ring</b> meets the circle', ', gdy <b>pierścień</b> dojdzie do koła')}` : L('Hit when the <b>tile mark</b> touches the line', 'Klikaj, gdy <b>kreska kafelka</b> dotknie linii');
@@ -981,7 +981,6 @@ async function boot() {
           tapeAt = feed(game, tape.inputs, tapeAt, t, (e) => {
             if (e.k === 'down' || e.k === 'up') {
               stage.playfield.setPressed(e.lane, e.k === 'down');
-              view.press(e.lane, e.k === 'down');
             } else if (e.k === 'empty' && stage.field === 'circles') stage.circles.emptyTap(e.x, e.y);
           });
           view.update(t, game);
