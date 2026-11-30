@@ -444,7 +444,11 @@ async function boot() {
     }
     if (m !== mode) wipe();
     // po wyjściu z menu logo wraca do zwykłej animacji wejścia
-    if (m !== 'menu') document.querySelector('#menu .logo')?.classList.remove('flown');
+    if (m !== 'menu') {
+      // razem z ukryciem menu, więc nic się nie odgrywa ponownie na oczach
+      document.querySelector('#menu .logo')?.classList.remove('flown');
+      document.querySelector('#menu')?.classList.remove('intro');
+    }
     mode = m;
     show(m);
     stage.showPlayfield(false);

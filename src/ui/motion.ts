@@ -142,6 +142,6 @@ export function flyToMenu(gate: HTMLElement, show: () => void) {
       gate.remove();
       to.style.transition = '';
     }, FLY + 4 * STEP + 100);
-    setTimeout(() => menu.classList.remove('intro'), 2600);
+    // `intro` zostaje do wyjścia z menu (main.ts): zdjęte w trakcie, uruchomiłoby zwykłe animacje wejścia od nowa
   }, CHARGE);
 }

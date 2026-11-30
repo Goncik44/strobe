@@ -969,14 +969,20 @@ export function buildPause(parent: H, cb: { resume(): void; retry(): void; fulls
   const s = new Screen('pause', parent);
   s.el.innerHTML = `<div class="pausebox"><h2 class="h1">${L('PAUSED', 'PAUZA')}</h2>
     <div class="pinfo"><b class="pt"></b><span class="label ps"></span><div class="pbar"><i></i></div></div>
-    <button class="navbtn" data-a="r">${L('RESUME', 'WZNÓW')}</button><button class="navbtn" data-a="t">${L('RESTART', 'OD NOWA')}</button>${'requestFullscreen' in document.documentElement ? '<button class="navbtn" data-a="f"></button>' : ''}<button class="navbtn" data-a="q">${L('QUIT', 'WYJDŹ')}</button></div>`;
-  s.el.querySelectorAll<H>('.navbtn').forEach((b) => b.addEventListener('click', () => {
+    <button class="navbtn" data-a="r">${L('RESUME', 'WZNÓW')}</button><button class="navbtn" data-a="t">${L('RESTART', 'OD NOWA')}</button><button class="navbtn" data-a="q">${L('QUIT', 'WYJDŹ')}</button></div>
+    ${'requestFullscreen' in document.documentElement ? '<button class="pfull" data-a="f"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path/></svg><span></span></button>' : ''}`;
+  s.el.querySelectorAll<H>('.navbtn, .pfull').forEach((b) => b.addEventListener('click', () => {
     audio.sfx.click();
     ({ r: cb.resume, t: cb.retry, f: cb.fullscreen, q: cb.quit })[b.dataset.a as 'r'|'t'|'f'|'q']();
   }));
   // wyjście z pełnego ekranu (np. przypadkowy Esc) pauzuje grę — stąd da się wrócić jednym kliknięciem
-  const full = s.el.querySelector<H>('[data-a="f"]');
-  const fullLabel = () => full && (full.textContent = document.fullscreenElement ? L('WINDOW', 'W OKNIE') : L('FULLSCREEN', 'PEŁNY EKRAN'));
+  const full = s.el.querySelector<H>('.pfull');
+  const fullLabel = () => {
+    if (!full) return;
+    const on = !!document.fullscreenElement;
+    full.querySelector('span')!.textContent = on ? L('Window', 'W oknie') : L('Fullscreen', 'Pełny ekran');
+    full.querySelector('path')!.setAttribute('d', on ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+  };
   document.addEventListener('fullscreenchange', fullLabel);
   fullLabel();
   hoverSfx(s.el);
